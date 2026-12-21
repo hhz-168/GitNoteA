@@ -1,0 +1,84 @@
+# Runtime index & data（整個 data/ 不入版控，含 app.db、.bak、.corrupt、users/）
+data/*
+!data/.gitkeep
+# dev hub 的獨立後端資料目錄（scripts/dev-hub.ps1）
+.devdata/
+*.db
+*.db-shm
+*.db-wal
+*.bak*
+*.corrupt*
+*.partial
+
+# Environment & local config
+.env
+config.yaml
+
+# Build artifacts
+dist/
+*.exe
+houzin-webnote
+cmd/server/webdist/*
+!cmd/server/webdist/.gitkeep
+
+# i18n 中介產物（正式語系檔在 web/packages/i18n/src/locales/）
+web/packages/i18n/.gen/
+
+# Frontend dependencies & build
+node_modules/
+web/node_modules/
+web/**/node_modules/
+web/**/dist/
+.pnpm-store/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 機密與憑證
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*.yaml
+*token*.txt
+
+# Tauri desktop
+src-tauri/target/
+# gen/schemas 是建置產物；gen/android 要進版控（MainActivity.kt 等原生橋接在這裡）
+src-tauri/gen/schemas/
+src-tauri/binaries/*
+# gomobile 產物由 scripts/build-mobile-aar.sh 產生
+src-tauri/gen/android/app/libs/
+!src-tauri/binaries/.gitkeep
+src-tauri/tauri.ci.json
+
+# 簽章憑證（僅在 CI 以 secrets 提供，絕不入版控）
+*.pfx
+*.p12
+
+# 本機開發輸出
+.dev-tauri.log
+dev-out.log
+dev-desktop.log
+
+# 商店截圖／上架過程的本機暫存（AAB 副本、上傳用圖、除錯腳本）
+.tmp-shots/
+
+# Play 商店多語系截圖體積大，僅英文版（en/）進版控，其餘語系與 raw/ 留本機
+store/screenshots/*/
+!store/screenshots/en/
+store/screenshots/raw/
+
+# App Store 截圖同上：僅英文版（6.9 吋 en/ 與 6.3 吋 medium/en/）進版控
+store/screenshots-ios/*/
+!store/screenshots-ios/en/
+!store/screenshots-ios/medium/
+store/screenshots-ios/medium/*/
+!store/screenshots-ios/medium/en/
+
+# 測試若未設 vault 絕對路徑，單機 repos 會落在 cwd 的 relative repos/
+internal/service/repos/
+

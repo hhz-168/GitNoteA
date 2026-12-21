@@ -1,0 +1,393 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		37226800F0A8006D285615C7 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00381ED9328BC66690C5EAFD /* LaunchScreen.storyboard */; };
+		3CEFB0476DE839E06312A017 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 1083488B4C37C15CB9E21A48 /* assets */; };
+		4069BDAF7BB93622EB241B4F /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 744E34D4909534390ED37988 /* MetalKit.framework */; };
+		4EAA2B3BA38710436332C37D /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BA33EF3E52D429FD042AC9C0 /* QuartzCore.framework */; };
+		59D1C156D73FC07AFB208B12 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = D3B2E91A2D628E31C14AED22 /* main.mm */; };
+		5AEEFEDA6C549F03333FB1A8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 992337EAEAFFCD036C154F9D /* Assets.xcassets */; };
+		8001694BADE01688D1625C16 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53A4F7C0D0AA61A466E33CDE /* Metal.framework */; };
+		8532C2ABB846B39BD2382F83 /* QuickLook.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 43F1216C04651294996DA907 /* QuickLook.framework */; };
+		A379DE25FF053888DC9020A5 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2BB507A8D095E49F564D0D19 /* libapp.a */; };
+		AAC3A8A39C57ACFC92FC5671 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8DC615181D6BFDDFBB7F4CA6 /* CoreGraphics.framework */; };
+		C772C27C415E80909F3FCE3A /* Mobile.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 803A82FBE0EB8BFAE36B813B /* Mobile.xcframework */; };
+		D9A671C4BA023518AE8DAF42 /* GitNoteAIOSBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4D39379813418BE985A8D527 /* GitNoteAIOSBridge.mm */; };
+		DCC510D4ED4B23B3B6789CE9 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 642C3ED8D3718AB940147345 /* UIKit.framework */; };
+		E9321AB5B3591733EF34D8D0 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0F814E17A1C0F70CC310558C /* Security.framework */; };
+		F36E9BCEF1AED223D7D80B9C /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0FA803574A8CC5B90E39C5B8 /* WebKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		00381ED9328BC66690C5EAFD /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		0E9CB5DD91FC64E9F26290A4 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		0F814E17A1C0F70CC310558C /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		0FA803574A8CC5B90E39C5B8 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		1083488B4C37C15CB9E21A48 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		120DF6E5837337B11B203149 /* desktop.rs */ = {isa = PBXFileReference; path = desktop.rs; sourceTree = "<group>"; };
+		1322DC7F2A3D27E91B57ACC6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1A3DD887D7818D232168F7AD /* sidecar.rs */ = {isa = PBXFileReference; path = sidecar.rs; sourceTree = "<group>"; };
+		2198C0EF1543F87CC10B3499 /* native.rs */ = {isa = PBXFileReference; path = native.rs; sourceTree = "<group>"; };
+		2BB507A8D095E49F564D0D19 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		40C1A285CED4697F34ABF2E0 /* gitnotea-desktop_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "gitnotea-desktop_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		43F1216C04651294996DA907 /* QuickLook.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLook.framework; path = System/Library/Frameworks/QuickLook.framework; sourceTree = SDKROOT; };
+		4D39379813418BE985A8D527 /* GitNoteAIOSBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GitNoteAIOSBridge.mm; sourceTree = "<group>"; };
+		50331F2A644940598DD0D089 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		53A4F7C0D0AA61A466E33CDE /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		642C3ED8D3718AB940147345 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		744E34D4909534390ED37988 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		803A82FBE0EB8BFAE36B813B /* Mobile.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Mobile.xcframework; path = Externals/Mobile.xcframework; sourceTree = "<group>"; };
+		81CEE5547F95E10E4F0B70C6 /* mobile.rs */ = {isa = PBXFileReference; path = mobile.rs; sourceTree = "<group>"; };
+		8DC615181D6BFDDFBB7F4CA6 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		992337EAEAFFCD036C154F9D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9E0DAEF57F568BC9CF05A552 /* boot.rs */ = {isa = PBXFileReference; path = boot.rs; sourceTree = "<group>"; };
+		B9E2736938A5210AB7DB4590 /* gitnotea-desktop_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "gitnotea-desktop_iOS.entitlements"; sourceTree = "<group>"; };
+		BA33EF3E52D429FD042AC9C0 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		D3B2E91A2D628E31C14AED22 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		E4EB2B50FC81578F42076D94 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		73DB1407AC59FBA19034DD4D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A379DE25FF053888DC9020A5 /* libapp.a in Frameworks */,
+				C772C27C415E80909F3FCE3A /* Mobile.xcframework in Frameworks */,
+				AAC3A8A39C57ACFC92FC5671 /* CoreGraphics.framework in Frameworks */,
+				8001694BADE01688D1625C16 /* Metal.framework in Frameworks */,
+				4069BDAF7BB93622EB241B4F /* MetalKit.framework in Frameworks */,
+				4EAA2B3BA38710436332C37D /* QuartzCore.framework in Frameworks */,
+				8532C2ABB846B39BD2382F83 /* QuickLook.framework in Frameworks */,
+				E9321AB5B3591733EF34D8D0 /* Security.framework in Frameworks */,
+				DCC510D4ED4B23B3B6789CE9 /* UIKit.framework in Frameworks */,
+				F36E9BCEF1AED223D7D80B9C /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		29C4E7D144F69E28CABFEC62 /* gitnotea-desktop */ = {
+			isa = PBXGroup;
+			children = (
+				4D39379813418BE985A8D527 /* GitNoteAIOSBridge.mm */,
+				D3B2E91A2D628E31C14AED22 /* main.mm */,
+				C7E61E11AA9D874C0D7C4C1D /* bindings */,
+			);
+			path = "gitnotea-desktop";
+			sourceTree = "<group>";
+		};
+		5435A72D1D271B03C25D0FC5 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				29C4E7D144F69E28CABFEC62 /* gitnotea-desktop */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		5AA28C900A069443B7041AE4 = {
+			isa = PBXGroup;
+			children = (
+				1083488B4C37C15CB9E21A48 /* assets */,
+				992337EAEAFFCD036C154F9D /* Assets.xcassets */,
+				00381ED9328BC66690C5EAFD /* LaunchScreen.storyboard */,
+				663894C608536BEA0BAA1EBD /* Externals */,
+				97F30F4F79CC2E1362345E64 /* gitnotea-desktop_iOS */,
+				5435A72D1D271B03C25D0FC5 /* Sources */,
+				76A1C4B2BAFD451E7AE81319 /* src */,
+				F8D5DBFDEC67118DB8F2498F /* Frameworks */,
+				A15F2251684CB671EA4F6735 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		663894C608536BEA0BAA1EBD /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		76A1C4B2BAFD451E7AE81319 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				9E0DAEF57F568BC9CF05A552 /* boot.rs */,
+				120DF6E5837337B11B203149 /* desktop.rs */,
+				50331F2A644940598DD0D089 /* lib.rs */,
+				0E9CB5DD91FC64E9F26290A4 /* main.rs */,
+				81CEE5547F95E10E4F0B70C6 /* mobile.rs */,
+				2198C0EF1543F87CC10B3499 /* native.rs */,
+				1A3DD887D7818D232168F7AD /* sidecar.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		97F30F4F79CC2E1362345E64 /* gitnotea-desktop_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				B9E2736938A5210AB7DB4590 /* gitnotea-desktop_iOS.entitlements */,
+				1322DC7F2A3D27E91B57ACC6 /* Info.plist */,
+			);
+			path = "gitnotea-desktop_iOS";
+			sourceTree = "<group>";
+		};
+		A15F2251684CB671EA4F6735 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				40C1A285CED4697F34ABF2E0 /* gitnotea-desktop_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C7E61E11AA9D874C0D7C4C1D /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				E4EB2B50FC81578F42076D94 /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		F8D5DBFDEC67118DB8F2498F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8DC615181D6BFDDFBB7F4CA6 /* CoreGraphics.framework */,
+				2BB507A8D095E49F564D0D19 /* libapp.a */,
+				53A4F7C0D0AA61A466E33CDE /* Metal.framework */,
+				744E34D4909534390ED37988 /* MetalKit.framework */,
+				803A82FBE0EB8BFAE36B813B /* Mobile.xcframework */,
+				BA33EF3E52D429FD042AC9C0 /* QuartzCore.framework */,
+				43F1216C04651294996DA907 /* QuickLook.framework */,
+				0F814E17A1C0F70CC310558C /* Security.framework */,
+				642C3ED8D3718AB940147345 /* UIKit.framework */,
+				0FA803574A8CC5B90E39C5B8 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		"TEMP_57E5C172-F596-46A6-92AF-D1928B7BEE57" /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = arm64;
+			sourceTree = "<group>";
+		};
+		"TEMP_AE92FB1D-F32D-4F94-B9D0-FA37BE642514" /* x86_64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = x86_64;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F4E06FEBB9688BD7E91BA6A9 /* gitnotea-desktop_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10361381BEFEB75CADFBAB17 /* Build configuration list for PBXNativeTarget "gitnotea-desktop_iOS" */;
+			buildPhases = (
+				77C76068D9E282D8A90CA39C /* Build Rust Code */,
+				CD7EB563D2EF47D79C8F89E4 /* Sources */,
+				26363503CD00CB42DAD02EF5 /* Resources */,
+				73DB1407AC59FBA19034DD4D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "gitnotea-desktop_iOS";
+			packageProductDependencies = (
+			);
+			productName = "gitnotea-desktop_iOS";
+			productReference = 40C1A285CED4697F34ABF2E0 /* gitnotea-desktop_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4FDA6DBF687265584F56BD4A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					F4E06FEBB9688BD7E91BA6A9 = {
+						DevelopmentTeam = 4NF6D5923B;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = CCD56CA014A6F1FEAB49A3C1 /* Build configuration list for PBXProject "gitnotea-desktop" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5AA28C900A069443B7041AE4;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A15F2251684CB671EA4F6735 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F4E06FEBB9688BD7E91BA6A9 /* gitnotea-desktop_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		26363503CD00CB42DAD02EF5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5AEEFEDA6C549F03333FB1A8 /* Assets.xcassets in Resources */,
+				37226800F0A8006D285615C7 /* LaunchScreen.storyboard in Resources */,
+				3CEFB0476DE839E06312A017 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		77C76068D9E282D8A90CA39C /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "pnpm dlx @tauri-apps/cli ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CD7EB563D2EF47D79C8F89E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D9A671C4BA023518AE8DAF42 /* GitNoteAIOSBridge.mm in Sources */,
+				59D1C156D73FC07AFB208B12 /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		42EA94736FAD21FBB5130155 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+			};
+			name = debug;
+		};
+		6C49FD3C0E8EC871C93224B6 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = "gitnotea-desktop_iOS/gitnotea-desktop_iOS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+					"\"Externals\"",
+				);
+				INFOPLIST_FILE = "gitnotea-desktop_iOS/Info.plist";
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.houzin.webnote;
+				PRODUCT_NAME = "GitNoteA";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		88A7E1E9538991DB9D317ED2 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = "gitnotea-desktop_iOS/gitnotea-desktop_iOS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+					"\"Externals\"",
+				);
+				INFOPLIST_FILE = "gitnotea-desktop_iOS/Info.plist";
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.houzin.webnote;
+				PRODUCT_NAME = "GitNoteA";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		E766BAB9F813FF663CBB67BE /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+			};
+			name = release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		10361381BEFEB75CADFBAB17 /* Build configuration list for PBXNativeTarget "gitnotea-desktop_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				88A7E1E9538991DB9D317ED2 /* debug */,
+				6C49FD3C0E8EC871C93224B6 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		CCD56CA014A6F1FEAB49A3C1 /* Build configuration list for PBXProject "gitnotea-desktop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42EA94736FAD21FBB5130155 /* debug */,
+				E766BAB9F813FF663CBB67BE /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4FDA6DBF687265584F56BD4A /* Project object */;
+}

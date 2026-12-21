@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+dist/
+cmd/server/webdist/*
+!cmd/server/webdist/index.html
+# 執行期資料（SQLite、用戶 Git 工作副本）不可打進映像
+data/
+.git
+.env
+.env.*
+config.yaml
+*.exe

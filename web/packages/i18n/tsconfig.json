@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Node 的 ESM 解析不支援「目錄 import」，所以 index.ts 以 './messages.ts'
+    // 明寫副檔名（Vite／esbuild 也接受）。這個旗標讓 tsc 允許 .ts 副檔名。
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}

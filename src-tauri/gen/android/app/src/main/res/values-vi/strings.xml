@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">Mở bằng ứng dụng khác</string>
+    <string name="share_pdf">Chia sẻ PDF</string>
+    <string name="pdf_generate_failed">Không thể tạo PDF</string>
+    <string name="pdf_windows_only">Thiết bị này chỉ có chuyển tiếp Windows; PDF sẽ được sao chép vào thư mục Tải xuống trên máy tính</string>
+    <string name="share_panel_failed">Không thể mở bảng chia sẻ</string>
+</resources>

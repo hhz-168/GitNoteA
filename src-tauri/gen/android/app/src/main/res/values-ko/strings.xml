@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">다른 앱으로 열기</string>
+    <string name="share_pdf">PDF 공유</string>
+    <string name="pdf_generate_failed">PDF를 생성하지 못했습니다</string>
+    <string name="pdf_windows_only">이 기기는 Windows 전달만 가능합니다. PDF는 컴퓨터의 다운로드 폴더로 복사됩니다</string>
+    <string name="share_panel_failed">공유 시트를 열 수 없습니다</string>
+</resources>

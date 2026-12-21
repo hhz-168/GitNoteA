@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "icon": [
+      "icons/macos/icon-32.png",
+      "icons/macos/icon-128.png",
+      "icons/macos/icon-256.png",
+      "icons/icon.icns"
+    ]
+  }
+}

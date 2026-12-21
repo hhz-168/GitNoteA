@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" shape-rendering="geometricPrecision">
+  <!--
+    GitNoteA 圖示（綠色小豬）。
+    設計約束：最常見的顯示尺寸是 48px 與 16px，所以只留四個辨識特徵
+    ——兩隻耳朵、兩顆眼睛、大鼻子、兩個鼻孔——其餘細節全省略。
+    臉佔滿約 63% 的寬度（不置中留白），小尺寸下才看得出是豬而不是一坨綠。
+    底色沿用品牌 emerald 漸層，小豬用近白薄荷色，深底淺底都夠亮。
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="0.55" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.26" cy="0.14" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="512" height="512" rx="115" ry="115"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+
+    <!-- 耳朵（畫在頭後面；底部收在頭形內側，才像長在頭上） -->
+    <path d="M168 214 C146 160 154 112 180 98 C214 114 232 152 240 190 Z" fill="#ecfdf5"/>
+    <path d="M344 214 C366 160 358 112 332 98 C298 114 280 152 272 190 Z" fill="#ecfdf5"/>
+    <path d="M180 204 C164 164 170 128 188 118 C212 132 224 162 230 190 Z" fill="#6ee7b7"/>
+    <path d="M332 204 C348 164 342 128 324 118 C300 132 288 162 282 190 Z" fill="#6ee7b7"/>
+
+    <!-- 頭 -->
+    <ellipse cx="256" cy="296" rx="160" ry="134" fill="#ecfdf5"/>
+
+    <!-- 腮紅：小尺寸會糊掉，但大尺寸讓臉不那麼硬 -->
+    <ellipse cx="160" cy="344" rx="28" ry="18" fill="#6ee7b7" opacity="0.45"/>
+    <ellipse cx="352" cy="344" rx="28" ry="18" fill="#6ee7b7" opacity="0.45"/>
+
+    <!-- 眼睛 -->
+    <circle cx="196" cy="250" r="19" fill="#064e3b"/>
+    <circle cx="316" cy="250" r="19" fill="#064e3b"/>
+    <circle cx="190" cy="243" r="6" fill="#ffffff" opacity="0.92"/>
+    <circle cx="310" cy="243" r="6" fill="#ffffff" opacity="0.92"/>
+
+    <!-- 鼻子 -->
+    <ellipse cx="256" cy="330" rx="70" ry="50" fill="#34d399"/>
+    <ellipse cx="232" cy="332" rx="10" ry="15" fill="#065f46"/>
+    <ellipse cx="280" cy="332" rx="10" ry="15" fill="#065f46"/>
+  </g>
+</svg>

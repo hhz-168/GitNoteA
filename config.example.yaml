@@ -1,0 +1,109 @@
+server:
+  host: "0.0.0.0"
+  port: 8080
+
+vault:
+  # 單人 Local 模式使用的筆記庫路徑（未設定 providers 或使用帳密登入時有效）
+  path: "C:/projs/my/houzin.note"
+  ignore_dirs:
+    - ".obsidian"
+    - ".git"
+    - ".cursor"
+    - ".trash"
+    - "node_modules"
+    - "attachments"
+
+index:
+  db_path: "./data/index.db"
+
+app:
+  # 多用戶模式資料庫（儲存用戶、加密後的 Git OAuth Token、工作區綁定與個人 _private PIN 雜湊）
+  db_path: "./data/app.db"
+
+workspace:
+  # 各 OAuth 用戶的本機 Git 工作副本與獨立 index.db 存放根目錄
+  root_dir: "./data/users"
+  idle_ttl_minutes: 30
+  # false = 只允許 Private 儲存庫（安全預設，避免 _private 私密筆記被推到公開或組織內部庫）
+  # true = 允許公開與組織內部倉庫（會顯示警告，_private 私密區內容可能被他人看到）
+  allow_public_repos: false
+  max_repo_size_mb: 500
+  # 單一用戶磁碟配額上限（單位 MiB，包含 .git 與工作樹；預設 1024）
+  max_user_disk_mb: 1024
+  git_timeout_seconds: 120
+  max_concurrent_clones: 2
+
+auth:
+  enabled: true
+  # 控制是否顯示傳統帳密登入表單（Local 模式）；若全改為企業 SSO / OAuth 可設為 false
+  # 注意：系統管理員帳密登入不受此開關關閉（首次預設 admin/admin；自訂後以 app.db 為準）
+  password_login_enabled: true
+  # 一般本機帳密（可與系統管理員並存；僅 auth.admins 列名者可登入設置頁）
+  username: "houzin"
+  password: "changeme123"
+  jwt_secret: "houzin-webnote-jwt-secret-change-in-prod"
+  token_ttl_hours: 168
+
+  # 額外管理員 bootstrap（本機帳號名稱，或 OAuth login / remote_user_id）
+  # 系統管理員帳號（預設 admin，或於 Admin UI 自訂）無需寫入此清單
+  admins: []
+  # admins:
+  #   - alice          # OAuth login
+  #   - houzin         # 本機帳號
+
+  # OAuth 回調組裝基底網址（例如 https://note.company.com，勿加結尾斜線）
+  # 亦可在 Admin UI 熱更新；DB 覆寫優先於 yaml（適合 Docker :ro）
+  public_base_url: "http://localhost:8080"
+  # 加密儲存用戶 Git OAuth Token／Admin 設定之 client_secret 的 AES-256-GCM 密鑰
+  # （支援 64 位 hex / base64 / >=16 字元密語）；Admin UI 管理 providers 時亦需要
+  token_encryption_key: "${WEBNOTE_TOKEN_KEY}"
+
+  # OAuth Providers：僅作為「首次啟動、DB 尚無設定時」的自動匯入來源（secret 會加密寫入 app.db）
+  # 日常新增／修改／啟停請用 Admin UI：/login/admin → 系統設置（/admin/settings）
+  # 回調網址格式：<public_base_url>/api/v1/auth/oauth/<provider_id>/callback
+  # Docker 若以 :ro 掛載 config.yaml，也不會寫回 yaml（單實例假設；改完 DB 後熱更新立即生效）
+  providers: []
+  # providers 範例（首次匯入用；請取消註解並填入真實 Client ID / Secret）：
+  # providers:
+  #   - id: company-gitea             # 變更 id 會變成全新身分（舊 connections 不會自動對應）
+  #     type: gitea                  # github | gitlab | gitea
+  #     name: "公司 Gitea"
+  #     base_url: "http://gitea.internal:3000"    # 瀏覽器跳轉用；換實例時改此處
+  #     internal_url: ""                          # 後端 API / git 使用（可選，留空則同 base_url）
+  #     client_id: "${GITEA_CLIENT_ID}"
+  #     client_secret: "${GITEA_CLIENT_SECRET}"
+  #     ca_file: ""                               # 企業自簽憑證 CA 路徑（HTTP 與 git 皆會載入）
+  #     allow: any                                # any 或 { users: ["alice", "bob"] }
+  #   - id: company-gitlab
+  #     type: gitlab
+  #     name: "公司 GitLab"
+  #     base_url: "https://gitlab.company.com"
+  #     client_id: "${GITLAB_CLIENT_ID}"
+  #     client_secret: "${GITLAB_CLIENT_SECRET}"
+  #     allow: any
+  #   - id: github
+  #     type: github
+  #     name: "GitHub"
+  #     client_id: "${GITHUB_CLIENT_ID}"
+  #     client_secret: "${GITHUB_CLIENT_SECRET}"
+  #     allow: any                                # 預設 any（含 github.com）；可用 Admin UI 改白名單
+
+private_zone:
+  # 私密區功能已停用；私密筆記權限由 Git 服務端設定。設為 true 可重新啟用
+  enabled: false
+  folder_prefix: "_private"
+  # Local 模式使用此固定 PIN；OAuth 多用戶模式由每位使用者於首次進入 _private 時自行設定
+  pin: "888888"
+  ttl_minutes: 15
+
+# Office 文件線上編輯（需先啟動共用的精簡版 onlyoffice-lite，見 docker-compose.yml）
+onlyoffice:
+  enabled: false
+  # 瀏覽器連到 onlyoffice-lite 的位址
+  public_url: "http://localhost:8082"
+  # 後端連到 onlyoffice-lite 的位址（後端在宿主機時用 localhost；容器內用 http://onlyoffice-lite）
+  internal_url: "http://localhost:8082"
+  # onlyoffice-lite 連回本後端的位址（在 Docker 內時用 http://webnote:8080 或 http://host.docker.internal:8080）
+  backend_url: "http://host.docker.internal:8080"
+  # 必須與 onlyoffice-lite 的 ONLYOFFICE_JWT_SECRET 相同
+  jwt_secret: "change-this-onlyoffice-secret"

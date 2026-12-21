@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">Otwórz w innej aplikacji</string>
+    <string name="share_pdf">Udostępnij PDF</string>
+    <string name="pdf_generate_failed">Nie udało się utworzyć PDF</string>
+    <string name="pdf_windows_only">To urządzenie ma tylko przekaz Windows; PDF zostanie skopiowany do folderu Pobrane na komputerze</string>
+    <string name="share_panel_failed">Nie udało się otworzyć arkusza udostępniania</string>
+</resources>

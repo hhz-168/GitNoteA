@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">用其他应用打开</string>
+    <string name="share_pdf">分享 PDF</string>
+    <string name="pdf_generate_failed">生成 PDF 失败</string>
+    <string name="pdf_windows_only">此设备只有 Windows 转发，PDF 会复制到电脑的下载文件夹</string>
+    <string name="share_panel_failed">无法打开分享面板</string>
+</resources>

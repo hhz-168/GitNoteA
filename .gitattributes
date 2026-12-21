@@ -1,0 +1,6 @@
+# shell 腳本一律用 LF：Windows 端 core.autocrlf=true 會把工作區換成 CRLF，
+# 從 Windows 工作區複製到 WSL 執行時會出現 `$'\r': command not found`。
+*.sh text eol=lf
+# Gradle wrapper（Linux/macOS 用）
+src-tauri/gen/android/gradlew text eol=lf
+*.bat text eol=crlf

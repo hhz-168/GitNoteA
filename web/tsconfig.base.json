@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    // 各套件皆 noEmit；允許 import './x.ts' 明寫副檔名。
+    // 原因：`@webnote/i18n` 的 messages 聚合檔用明寫副檔名的相對 import，
+    // 才能被 `node --experimental-strip-types`（單元測試）直接載入——
+    // Node 的 ESM 解析不做「目錄 import」，也不補副檔名。
+    "allowImportingTsExtensions": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  }
+}

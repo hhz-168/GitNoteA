@@ -1,0 +1,82 @@
+# Web 服務連接外部共用的精簡版 Office 文件服務 onlyoffice-lite。
+#
+# 1) 先在 onlyoffice-lite 專案目錄啟動共用服務（一次性）：
+#      docker compose up -d --build
+#    這會建立固定名稱的 Docker 網路 `onlyoffice-net`，容器名為 `onlyoffice-lite`。
+# 2) 再啟動本專案：
+#      docker compose up -d --build
+#
+# 兩邊必須使用同一組 JWT secret：本專案 `.env` 的 WEBNOTE_ONLYOFFICE_JWT_SECRET
+# 要等於 onlyoffice-lite `.env` 的 ONLYOFFICE_JWT_SECRET（或列在該服務的
+# OO_LITE_JWT_SECRETS）。瀏覽器以 WEBNOTE_ONLYOFFICE_PUBLIC_URL 載入編輯器，
+# onlyoffice-lite 於 `onlyoffice-net` 上以 `http://webnote:8080` 回呼本服務。
+
+services:
+  webnote:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: houzin/webnote:latest
+    container_name: houzin-webnote
+    restart: unless-stopped
+    ports:
+      - "${WEBNOTE_HOST_PORT:-8080}:8080"
+    networks:
+      - onlyoffice-net
+    environment:
+      TZ: Asia/Taipei
+      WEBNOTE_SERVER_PORT: "8080"
+      # 單人 Local 模式筆記庫；若僅啟用 OAuth 多用戶模式且關閉帳密登入可忽略此掛載
+      WEBNOTE_VAULT_PATH: "/vault"
+      WEBNOTE_INDEX_DB_PATH: "/app/data/index.db"
+      # 多用戶 OAuth + Git 工作區資料庫與 Clone 根目錄
+      WEBNOTE_APP_DB_PATH: "/app/data/app.db"
+      WEBNOTE_WORKSPACE_ROOT_DIR: "/app/data/users"
+      WEBNOTE_AUTH_ENABLED: "true"
+      WEBNOTE_AUTH_PASSWORD_LOGIN_ENABLED: "${WEBNOTE_AUTH_PASSWORD_LOGIN_ENABLED:-true}"
+      WEBNOTE_AUTH_USERNAME: "${WEBNOTE_AUTH_USERNAME:-houzin}"
+      WEBNOTE_AUTH_PASSWORD: "${WEBNOTE_AUTH_PASSWORD:-houzin123}"
+      WEBNOTE_AUTH_JWT_SECRET: "${WEBNOTE_AUTH_JWT_SECRET:-change-this-secret-in-production}"
+      # OAuth 對外回調基底網址與 Token 加密金鑰（強烈建議在 .env 設定 32 bytes / 64 hex 字元金鑰）
+      WEBNOTE_AUTH_PUBLIC_BASE_URL: "${WEBNOTE_AUTH_PUBLIC_BASE_URL:-http://localhost:8080}"
+      WEBNOTE_TOKEN_KEY: "${WEBNOTE_TOKEN_KEY:-}"
+      # config.yaml 內的 ${GITEA_CLIENT_ID} / ${GITEA_CLIENT_SECRET} 由程式 expandBraceEnv 展開；
+      # 容器內沒有 .env，必須由 compose 傳入（請在宿主機 .env 設定）
+      GITEA_CLIENT_ID: "${GITEA_CLIENT_ID:?請在 .env 設定 GITEA_CLIENT_ID}"
+      GITEA_CLIENT_SECRET: "${GITEA_CLIENT_SECRET:?請在 .env 設定 GITEA_CLIENT_SECRET}"
+      # config.yaml 若用 ${GITHUB_CLIENT_ID}／${GITLAB_CLIENT_ID} 等佔位符首次匯入 provider，需在此傳入
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      GITLAB_CLIENT_ID: "${GITLAB_CLIENT_ID:-}"
+      GITLAB_CLIENT_SECRET: "${GITLAB_CLIENT_SECRET:-}"
+      # 每位用戶的 Git 工作區磁碟配額（MB），環境變數優先於 config.yaml
+      WEBNOTE_MAX_USER_DISK_MB: "${WEBNOTE_MAX_USER_DISK_MB:-3072}"
+      # 私密區功能目前停用（private_zone.enabled 預設 false），以下 PIN / TTL 暫不生效，保留供重新啟用；
+      # 私密筆記權限由 Git 服務端設定，於 config.yaml 設 private_zone.enabled: true 可重新啟用
+      WEBNOTE_PRIVATE_PIN: "${WEBNOTE_PRIVATE_PIN:-888888}"
+      WEBNOTE_PRIVATE_TTL_MINUTES: "15"
+      # Office 文件編輯（共用 onlyoffice-lite）：瀏覽器用 PUBLIC_URL 載入編輯器；
+      # 後端用 INTERNAL_URL 連 onlyoffice-lite；onlyoffice-lite 用 BACKEND_URL 連回本服務
+      # （同在 onlyoffice-net 網路，故用 compose 服務名稱 webnote）
+      WEBNOTE_ONLYOFFICE_ENABLED: "true"
+      # 瀏覽器載入 onlyoffice-lite 的位址：遠端／NAS 部署請在 .env 設為 http://<NAS-IP>:<ONLYOFFICE_PORT> 或網域網址
+      WEBNOTE_ONLYOFFICE_PUBLIC_URL: "${WEBNOTE_ONLYOFFICE_PUBLIC_URL:-http://localhost:8082}"
+      WEBNOTE_ONLYOFFICE_INTERNAL_URL: "http://onlyoffice-lite"
+      WEBNOTE_ONLYOFFICE_BACKEND_URL: "http://webnote:8080"
+      WEBNOTE_ONLYOFFICE_JWT_SECRET: "${WEBNOTE_ONLYOFFICE_JWT_SECRET:?請在 .env 設定 WEBNOTE_ONLYOFFICE_JWT_SECRET（與 onlyoffice-lite 的 ONLYOFFICE_JWT_SECRET 相同）}"
+    volumes:
+      # OAuth providers 設定檔（唯讀掛載）。注意：宿主機的 ./config.yaml 必須先存在，
+      # 否則 Docker 會把它建成「目錄」導致啟動失敗（可由 config.example.yaml 複製）。
+      # config.yaml 內的宿主機路徑（vault.path、index.db_path 等）會被下方 environment 的
+      # WEBNOTE_VAULT_PATH / WEBNOTE_INDEX_DB_PATH / WEBNOTE_APP_DB_PATH / WEBNOTE_WORKSPACE_ROOT_DIR 覆蓋。
+      - ./config.yaml:/app/config.yaml:ro
+      # 宿主機的筆記庫路徑由 .env 的 WEBNOTE_HOST_VAULT_PATH 指定（未設定則用 ./vault）；
+      # 換電腦或部署至群暉 NAS 時只需改 .env，例如 /volume1/homes/houzin/houzin.note
+      - "${WEBNOTE_HOST_VAULT_PATH:-./vault}:/vault"
+      # SQLite 索引、多用戶 app.db 與各用戶 Git 工作副本持久化目錄
+      - ./data:/app/data
+
+# 共用 onlyoffice-lite 的固定網路（由 onlyoffice-lite 專案的 docker compose 建立）
+networks:
+  onlyoffice-net:
+    external: true

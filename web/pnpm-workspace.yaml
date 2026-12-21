@@ -1,0 +1,13 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+onlyBuiltDependencies:
+  - esbuild
+  - vue-demi
+
+# pnpm 12 起改用 allowBuilds（舊鍵失效會讓全新安裝以 ERR_PNPM_IGNORED_BUILDS 失敗）。
+# 這是 mapping（套件名 → 允許與否），與上面給 pnpm 10/11 的陣列格式不同。
+allowBuilds:
+  esbuild: true
+  vue-demi: true

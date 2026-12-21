@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  release 版沿用安全的預設（usesCleartextTraffic=false），但行動端的後端是
+  **in-process** 的 Go HTTP 服務，只綁 127.0.0.1，前端以 http://127.0.0.1:<port> 呼叫。
+
+  Android 的 cleartext 政策對 loopback **沒有例外**：debug 版把 usesCleartextTraffic
+  設成 true 所以能通，release 版就會在建立連線前被擋掉——症狀是啟動後停在
+  「無法連上本機服務（已重試 10 次）」，而且後端根本收不到任何請求
+  （logcat 沒有任何 chromium 網路錯誤、`/proc/net/tcp` 也沒有連線）。
+
+  因此這裡只對 loopback 開放明文，其餘（含所有外部主機）維持強制加密。
+  注意：一旦宣告 networkSecurityConfig，manifest 的 usesCleartextTraffic 在
+  API 24+ 會被忽略，這份檔案就是唯一的準則。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

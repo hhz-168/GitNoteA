@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <!-- FilesBridge / share：跟著 setUiLocale，不要寫死中文 -->
+    <string name="open_with_other_app">Open with another app</string>
+    <string name="share_pdf">Share PDF</string>
+    <string name="pdf_generate_failed">Could not generate the PDF</string>
+    <string name="pdf_windows_only">This device only has Windows handoff; the PDF will be copied to your computer\'s Downloads folder</string>
+    <string name="share_panel_failed">Could not open the share sheet</string>
+</resources>

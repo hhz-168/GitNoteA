@@ -1,0 +1,15 @@
+{
+  "name": "houzin-webnote-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "dev": "pnpm --filter @webnote/web dev",
+    "build": "pnpm --filter @webnote/web build",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.3",
+    "vue-tsc": "^2.2.4"
+  }
+}

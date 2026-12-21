@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">他のアプリで開く</string>
+    <string name="share_pdf">PDF を共有</string>
+    <string name="pdf_generate_failed">PDF を生成できませんでした</string>
+    <string name="pdf_windows_only">この端末は Windows 転送のみ対応です。PDF はパソコンのダウンロードフォルダーにコピーされます</string>
+    <string name="share_panel_failed">共有シートを開けませんでした</string>
+</resources>

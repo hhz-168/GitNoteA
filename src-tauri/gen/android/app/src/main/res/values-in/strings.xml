@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">Buka dengan aplikasi lain</string>
+    <string name="share_pdf">Bagikan PDF</string>
+    <string name="pdf_generate_failed">Tidak dapat membuat PDF</string>
+    <string name="pdf_windows_only">Perangkat ini hanya punya penerusan Windows; PDF akan disalin ke folder Unduhan di PC</string>
+    <string name="share_panel_failed">Tidak dapat membuka lembar berbagi</string>
+</resources>

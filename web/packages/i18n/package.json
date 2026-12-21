@@ -1,0 +1,22 @@
+{
+  "name": "@webnote/i18n",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit",
+    "gen:zh-CN": "node --experimental-strip-types ./scripts/gen-zh-CN.ts",
+    "test": "node --experimental-strip-types --test src/detect.test.ts src/dir.test.ts src/locales.coverage.test.ts"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "opencc-js": "^1.4.2"
+  }
+}

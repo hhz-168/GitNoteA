@@ -1,0 +1,612 @@
+@import "tailwindcss";
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+/*
+ * iOS 殼層：桌面字級在手機上偏小，且小於 16px 的輸入框會讓 WKWebView 自動放大。
+ *
+ * 不要改 `html { font-size }`：Tailwind v4 斷點是 rem（`md = 48rem`），根字級一改
+ * 媒體查詢與 VueUse 的 px 斷點就會錯位，窄機也可能被當成三欄——點進筆記卻只看到
+ * 「從左側選擇一篇筆記」的空白詳情。字級改用 px 覆寫即可。
+ */
+html.platform-ios {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+html.platform-ios body {
+  font-size: 16px;
+  touch-action: manipulation;
+}
+html.platform-ios input,
+html.platform-ios textarea,
+html.platform-ios select {
+  font-size: 16px !important;
+}
+html.platform-ios .note-list__title,
+html.platform-ios .note-row__title {
+  font-size: 17px !important;
+}
+html.platform-ios .note-list__count,
+html.platform-ios .note-row__meta {
+  font-size: 14px !important;
+}
+html.platform-ios .note-row__excerpt,
+html.platform-ios .note-list__empty,
+html.platform-ios .note-list__search input {
+  font-size: 15px !important;
+}
+html.platform-ios .primary-btn {
+  font-size: 15px !important;
+}
+html.platform-ios .webnote-prose {
+  font-size: 17px !important;
+}
+html.platform-ios .btn {
+  font-size: 15px !important;
+}
+
+/*
+ * 行動端安全區域。
+ *
+ * Android WebView 的 env(safe-area-inset-*) 只包含螢幕瀏海，不含狀態列／導覽列；
+ * 而 App 用了 enableEdgeToEdge（targetSdk 37 之後也是強制），WebView 因此鋪滿整個
+ * 螢幕，頂部工具列會落在狀態列底下——看得見卻點不到。原生層量到實際 inset 後會以
+ * IPC 覆寫這幾個變數（見 src-tauri/src/mobile.rs 的 set_insets），這裡只負責讓開。
+ * 桌面上這些變數退回 0，版型不變。
+ *
+ * 左右 inset 必須用「物理」left／right，不可改成 inline-start／end：
+ * 瀏海／圓角在裝置的哪一側，不會因為 `<html dir="rtl">` 而翻轉。
+ */
+:root {
+  --app-inset-top: env(safe-area-inset-top, 0px);
+  --app-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --app-inset-left: env(safe-area-inset-left, 0px);
+  --app-inset-right: env(safe-area-inset-right, 0px);
+  /*
+   * 虛擬鍵盤遮住的高度（px）。Android 的 activity 是 adjustNothing，鍵盤彈出時
+   * WebView 不會縮小，所以只能靠 JS 從 visualViewport 量出來再寫進這裡
+   * （見 composables/useKeyboardInset.ts）。桌面／網頁版恆為 0。
+   */
+  --app-kb-inset: 0px;
+}
+
+/*
+ * RTL 慣例：
+ * - 書寫方向由 i18n 寫進 `<html dir>`（見 @webnote/i18n 的 documentDir）。
+ * - 新 UI 間距／對齊優先用 Tailwind 邏輯工具：ms／me、ps／pe、start／end、text-start。
+ * - 方向圖示再用 rtl:rotate-180（或等價），不要整頁 scaleX(-1)。
+ * - Token／URL／路徑／code 輸入加 dir="ltr" 或 .dir-ltr，避免 RTL 下游標與 LTR 字串打架。
+ * - 阿拉伯文 UI 字用打包的 Noto Sans Arabic（見 main.ts）；LTR 仍走系統字。
+ */
+.dir-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+:dir(rtl),
+:dir(rtl) body {
+  font-family: 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* RTL 根節點禁止出現橫向捲動容器，否則溢位會從錯誤的一邊被裁切。 */
+html[dir='rtl'],
+html[dir='rtl'] body,
+html[dir='rtl'] #app {
+  overflow-x: clip;
+}
+
+/*
+ * Naive UI 浮層（NDropdown／NSelect／NPopover…）靠 vueuc VBinder 算 left／top，
+ * 但 VBinder 不認 RTL，html[dir=rtl] 時會鏡像錯位、選單被裁在視窗外
+ * （naive-ui#97／#2513）。follower 容器強制 LTR 讓座標算對；選單內文再設回 rtl。
+ */
+.v-binder-follower-container {
+  direction: ltr !important;
+}
+html[dir='rtl'] .v-binder-follower-container .n-dropdown-menu,
+html[dir='rtl'] .v-binder-follower-container .n-base-select-menu,
+html[dir='rtl'] .v-binder-follower-container .n-popover,
+html[dir='rtl'] .v-binder-follower-container .n-tooltip,
+html[dir='rtl'] .v-binder-follower-container .n-popconfirm,
+html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
+  direction: rtl;
+}
+
+/*
+ * 行動端的 Naive UI 浮層（NDropdown／NSelect／NPopover）。
+ *
+ * vueuc 只負責「把浮層移進視窗」，不負責讓它變小：選單比視窗寬就直接溢出，
+ * 選項一多就從畫面外長出去，而且沒有任何地方可以捲——使用者只看到半個選單。
+ * 這裡補上兩個上限，其餘交給 Naive 自己的翻面／平移。
+ *
+ * 選項列 34px → 44px：34px 是滑鼠用的行高，拇指按下去常落到隔壁那項。
+ * 桌機不需要這麼鬆，所以整段只在 40rem 以下生效。
+ */
+@media (max-width: 39.99rem) {
+  .v-binder-follower-content > .n-dropdown-menu,
+  .v-binder-follower-content > .n-base-select-menu,
+  .v-binder-follower-content > .n-popover {
+    max-width: calc(100vw - 1rem);
+  }
+  .v-binder-follower-content > .n-dropdown-menu {
+    /* 頂端要扣掉安全區域，否則瀏海機會把第一項壓在狀態列下 */
+    max-height: calc(100dvh - var(--app-inset-top, 0px) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .v-binder-follower-content > .n-dropdown-menu .n-dropdown-option-body {
+    min-height: 2.75rem;
+  }
+  .v-binder-follower-content > .n-base-select-menu .n-base-select-option {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+}
+
+#app {
+  box-sizing: border-box;
+  padding-top: var(--app-inset-top);
+  /*
+   * --app-inset-bottom＝系統列／手勢列（原生量測，不含 IME）；
+   * --app-kb-inset＝虛擬鍵盤（visualViewport）。兩者職責分開，不要在原生端
+   * 把 IME 再寫進 inset-bottom，否則會雙重讓位。
+   */
+  padding-bottom: calc(var(--app-inset-bottom) + var(--app-kb-inset));
+  padding-left: var(--app-inset-left);
+  padding-right: var(--app-inset-right);
+}
+
+#app .n-config-provider {
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/*
+ * Naive UI 的抽屜（NDrawer）會 teleport 到 body，不在 #app 的 padding 之內，
+ * 因此安全區域要在這裡再讓開一次——否則抽屜標頭會滑到狀態列底下（看得到、點不到）。
+ * 只補上下：左右由 placement 決定，桌機模式 inset 為 0 不受影響。
+ */
+.n-drawer .n-drawer-content {
+  padding-top: var(--app-inset-top);
+  padding-bottom: var(--app-inset-bottom);
+}
+/* 讓 Tailwind 掃到 workspace 套件（路徑相對於這個 CSS 檔：src/styles → web/） */
+@source "../../../../packages/ui/src";
+@source "../../../../packages/editor/src";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 工作區主題變數：預設為淺色，.dark 為深色；其他主題由 theme/themes.ts 以 inline style 覆寫 */
+:root {
+  --ws-sidebar: #f3f1ec;
+  --ws-list: #f7f6f3;
+  --ws-header: #fbfaf7;
+  --ws-detail: #ffffff;
+  --ws-input: #ffffff;
+  --ws-text: #3f3a34;
+  --ws-muted: #8a8175;
+  --ws-row-active: #ffffff;
+  --ws-row-hover: rgba(255, 255, 255, 0.72);
+  --ws-title: #2c2824;
+  --ws-date: #9a9186;
+  --ws-nb: #6d655c;
+  --ws-sep: #c4bdb3;
+}
+.dark {
+  --ws-sidebar: var(--color-zinc-900);
+  --ws-list: #1c1b19;
+  --ws-header: var(--color-zinc-900);
+  --ws-detail: var(--color-zinc-950);
+  --ws-input: #262420;
+  --ws-text: #ece7df;
+  --ws-muted: #a1a1aa;
+  --ws-row-active: #262420;
+  --ws-row-hover: rgba(255, 255, 255, 0.04);
+  --ws-title: #f3eee6;
+  --ws-date: #8f8a82;
+  --ws-nb: #b5ada2;
+  --ws-sep: #5b564f;
+}
+.ws-sidebar {
+  background-color: var(--ws-sidebar);
+}
+.ws-list {
+  background-color: var(--ws-list);
+}
+.ws-header {
+  background-color: var(--ws-header);
+}
+.ws-detail {
+  background-color: var(--ws-detail);
+}
+
+/*
+ * ── 共用按鈕 ──────────────────────────────────────────────────────────────
+ * 同一個動作在每一頁都要長一樣。以前「管理 Git 授權」在設定頁是綠色實心大鈕、
+ * 在選庫頁是灰色描邊小鈕；登出、重新整理也各有 3 種寫法。原因不是有人亂寫，
+ * 而是**沒有共用層**——每個元件都自己拼 `px-* py-* rounded-* border-*`。
+ *
+ * 用法：`class="btn btn-secondary btn-sm"`（必要時再接 utility 微調，例如 `w-full`）。
+ * 放在 `@layer components` 是刻意的：Tailwind utility 永遠蓋得過這裡，
+ * 所以 `hover:bg-...`、`w-full` 之類的微調不會被這些規則反壓。
+ *
+ * 變體語意（別只看顏色）：
+ *   btn-primary       本頁最主要的動作（連線帳號、儲存）
+ *   btn-outline-primary  同一個方向的次要動作（切回本機已有的副本）：
+ *                     顏色同 primary，但空心，與實心的主動作並排時一眼分得出輕重
+ *   btn-secondary     一般動作（管理授權、重新整理、選擇資料夾）
+ *   btn-ghost         低視覺重量（取消、關閉）
+ *   btn-danger        破壞性或需要立即注意的動作（重新授權、刪除）
+ *   btn-danger-ghost  破壞性的次要入口（登出、移至垃圾桶）
+ *   btn-warn          需要使用者注意但非破壞性（前往切換）
+ */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    background-color: transparent;
+    color: rgb(51 65 85);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+  .dark .btn {
+    color: rgb(212 212 216);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* 鍵盤操作要看得到焦點；滑鼠點擊不顯示光暈 */
+  .btn:focus-visible {
+    outline: 2px solid rgb(16 185 129);
+    outline-offset: 2px;
+  }
+  .btn > svg {
+    flex-shrink: 0;
+  }
+
+  /* 尺寸 */
+  .btn-sm {
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    font-size: 0.6875rem;
+  }
+  .btn-xs {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.6875rem;
+  }
+  .btn-block {
+    width: 100%;
+  }
+
+  /* 變體 */
+  .btn-primary {
+    background-color: rgb(5 150 105);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: rgb(4 120 87);
+  }
+  .dark .btn-primary {
+    background-color: rgb(16 185 129);
+    color: rgb(6 44 34);
+  }
+  .dark .btn-primary:hover:not(:disabled) {
+    background-color: rgb(52 211 153);
+  }
+
+  /*
+   * 空心版 primary：與 primary 同色系，但只留邊框與文字色。
+   * 用在「選庫」這種同方向、但比主動作輕一階的地方（切回本機已有的副本）；
+   * 實心＋空心並排時，使用者不必讀字也知道哪個是主動作。
+   */
+  .btn-outline-primary {
+    border-color: rgb(5 150 105 / 0.55);
+    background-color: rgb(5 150 105 / 0.06);
+    color: rgb(4 120 87);
+  }
+  .btn-outline-primary:hover:not(:disabled) {
+    border-color: rgb(5 150 105);
+    background-color: rgb(5 150 105 / 0.14);
+  }
+  .dark .btn-outline-primary {
+    border-color: rgb(16 185 129 / 0.5);
+    background-color: rgb(16 185 129 / 0.1);
+    color: rgb(110 231 183);
+  }
+  .dark .btn-outline-primary:hover:not(:disabled) {
+    border-color: rgb(16 185 129 / 0.85);
+    background-color: rgb(16 185 129 / 0.2);
+  }
+
+  .btn-secondary {
+    border-color: rgb(203 213 225);
+    background-color: rgb(255 255 255);
+    color: rgb(71 85 105);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: rgb(248 250 252);
+  }
+  .dark .btn-secondary {
+    border-color: rgb(63 63 70);
+    background-color: rgb(24 24 27);
+    color: rgb(212 212 216);
+  }
+  .dark .btn-secondary:hover:not(:disabled) {
+    background-color: rgb(39 39 42);
+  }
+
+  .btn-ghost {
+    color: rgb(100 116 139);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: rgb(241 245 249);
+    color: rgb(51 65 85);
+  }
+  .dark .btn-ghost {
+    color: rgb(161 161 170);
+  }
+  .dark .btn-ghost:hover:not(:disabled) {
+    background-color: rgb(39 39 42);
+    color: rgb(228 228 231);
+  }
+
+  .btn-danger {
+    background-color: rgb(225 29 72);
+    color: #fff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: rgb(190 18 60);
+  }
+  /*
+   * 深色模式要再寫一次 color：`.dark .btn`（0,2,0）的特異性高於 `.btn-danger`（0,1,0），
+   * 不補這條的話破壞性按鈕的字會變成 .btn 的鋅灰色而不是白字。
+   */
+  .dark .btn-danger {
+    color: #fff;
+  }
+
+  .btn-danger-ghost {
+    color: rgb(225 29 72);
+  }
+  .btn-danger-ghost:hover:not(:disabled) {
+    background-color: rgb(255 241 242);
+  }
+  .dark .btn-danger-ghost {
+    color: rgb(251 113 133);
+  }
+  .dark .btn-danger-ghost:hover:not(:disabled) {
+    background-color: rgba(159 18 57 / 0.25);
+  }
+
+  .btn-warn {
+    background-color: rgb(217 119 6);
+    color: #fff;
+  }
+  .btn-warn:hover:not(:disabled) {
+    background-color: rgb(180 83 9);
+  }
+  .dark .btn-warn {
+    background-color: rgb(245 158 11);
+    color: rgb(69 26 3);
+  }
+
+  /* 與 primary 同級但屬於另一個方向的動作（例如 Pull vs Push），
+     用色相區分才不會兩顆綠按鈕並排、只能靠讀字。 */
+  .btn-info {
+    background-color: rgb(2 132 199);
+    color: #fff;
+  }
+  .btn-info:hover:not(:disabled) {
+    background-color: rgb(3 105 161);
+  }
+  .dark .btn-info {
+    background-color: rgb(56 189 248);
+    color: rgb(8 47 73);
+  }
+  .dark .btn-info:hover:not(:disabled) {
+    background-color: rgb(125 211 252);
+  }
+
+  /* 只放圖示的方鈕；行動端拉高到 44px 觸控目標（見 media query 下方） */
+  .btn-icon {
+    padding: 0.375rem;
+    border-radius: 0.5rem;
+  }
+
+  /*
+   * ── 共用卡片 ────────────────────────────────────────────────────────────
+   * 二級頁面（設定／精靈／選庫）的內容區塊。以前每張卡都重複貼
+   * `bg-white dark:bg-zinc-900 rounded-2xl border ... shadow-sm`，
+   * 改個圓角就得改十幾處；這裡收成一個類別，微調仍可靠 utility 覆寫。
+   *
+   * `.surface-card` 只負責外觀（底色／邊框／圓角／陰影），
+   * 內距仍由呼叫端給（`p-5`），因為抽屜裡的卡片與清單頁的間距不同。
+   */
+  .surface-card {
+    background-color: #ffffff;
+    border: 1px solid rgb(226 232 240);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+    /* RTL 長文案／nowrap 按鈕時避免把父層撑出視窗 */
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dark .surface-card {
+    background-color: rgb(24 24 27);
+    border-color: rgb(39 39 42);
+  }
+  /* 卡片標題／說明：設定頁六張卡都長這樣，尺寸與顏色統一 */
+  .surface-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .surface-desc {
+    font-size: 0.6875rem;
+    line-height: 1.6;
+    color: rgb(100 116 139);
+  }
+  .dark .surface-desc {
+    color: rgb(161 161 170);
+  }
+  /* 分區標題（設定頁的四個群組）：比卡片標題更弱，只做視覺分組 */
+  .group-label {
+    padding-inline: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgb(148 163 184);
+  }
+  .dark .group-label {
+    color: rgb(113 113 122);
+  }
+
+  /*
+   * ── 分段控制（segmented control）────────────────────────────────────────
+   * 「筆記副本 / 遠端儲存庫」上原本用 `bg-emerald-600 text-white` 的實心圓角鈕，
+   * 和旁邊的「新增筆記庫／管理授權／重新整理」長得一模一樣——使用者分不出
+   * 「切換檢視」和「執行動作」。分頁要長得像分頁：外框是軌道，選中的那格浮起來。
+   *
+   * 與 `.btn` 的差別刻意做出來：
+   *   分頁 = 沒有邊框、沒有圖示底色、選中時白底＋陰影（在軌道裡滑動的感覺）
+   *   按鈕 = 有邊框、有底色（primary 實心／secondary 描邊）
+   */
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 3px;
+    border-radius: 0.625rem;
+    background-color: rgb(241 245 249);
+    border: 1px solid rgb(226 232 240);
+  }
+  .dark .seg {
+    background-color: rgb(39 39 42);
+    border-color: rgb(63 63 70);
+  }
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 0.4375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: rgb(100 116 139);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .seg-btn:hover:not(.seg-btn-active) {
+    color: rgb(30 41 59);
+  }
+  .seg-btn-active {
+    background-color: #ffffff;
+    color: rgb(4 120 87);
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.08);
+  }
+  .dark .seg-btn {
+    color: rgb(161 161 170);
+  }
+  .dark .seg-btn:hover:not(.seg-btn-active) {
+    color: rgb(228 228 231);
+  }
+  .dark .seg-btn-active {
+    background-color: rgb(63 63 70);
+    color: rgb(110 231 183);
+  }
+
+  /* 觸控環境（WSA 的 devicePixelRatio=1，用 pointer: coarse 抓不到，故用寬度）：
+     sm 以下的按鈕再小也要有 36px 高，否則拇指點不準。 */
+  @media (max-width: 639px) {
+    .btn {
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
+      /*
+       * 只加 padding 只有 37px（12px 字×1.25 行高＋10px×2＋邊框），
+       * 還是低於拇指可靠命中的 44px。需要更緊的列（例如選庫頁的工具列）
+       * 本來就會自己寫 `h-9 min-h-0`，utility 蓋得過這裡，不受影響。
+       */
+      min-height: 2.75rem;
+    }
+    .btn-sm,
+    .btn-xs {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      font-size: 0.75rem;
+    }
+    /*
+     * 分段控制是「筆記副本 / 遠端儲存庫」這種主要切換，不是裝飾。
+     * 原本 25px 高，拇指按下去常常落到相鄰分頁；40px 讓它在 348dp 上
+     * 仍然塞得下兩個分頁（實測 119+155+軌道內距＝288px < 324px 可用寬）。
+     */
+    .seg-btn {
+      min-height: 2.5rem;
+    }
+    .btn-icon {
+      padding: 0.625rem;
+      /* 只靠 padding 只有 36px（16px 圖示＋10px×2），補到 44×44 才真的點得準 */
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  }
+}
+
+/* Highlight.js / Lowlight code syntax theme inside dark code blocks */
+.hljs-comment,
+.hljs-quote {
+  color: #94a3b8;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal {
+  color: #c084fc;
+}
+.hljs-string,
+.hljs-doctag,
+.hljs-regexp {
+  color: #6ee7b7;
+}
+.hljs-title,
+.hljs-section,
+.hljs-built_in,
+.hljs-type {
+  color: #60a5fa;
+}
+.hljs-number,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr {
+  color: #fbbf24;
+}

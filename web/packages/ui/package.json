@@ -1,0 +1,23 @@
+{
+  "name": "@webnote/ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@webnote/i18n": "workspace:*",
+    "@webnote/shared-types": "workspace:*",
+    "@vueuse/core": "^12.7.0",
+    "lucide-vue-next": "^0.479.0",
+    "naive-ui": "^2.41.0",
+    "splitpanes": "^4.0.4",
+    "vue": "^3.5.13"
+  }
+}

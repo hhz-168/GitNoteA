@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">เปิดด้วยแอปอื่น</string>
+    <string name="share_pdf">แชร์ PDF</string>
+    <string name="pdf_generate_failed">สร้าง PDF ไม่สำเร็จ</string>
+    <string name="pdf_windows_only">อุปกรณ์นี้มีเฉพาะการส่งต่อ Windows; PDF จะถูกคัดลอกไปยังโฟลเดอร์ดาวน์โหลดบนพีซี</string>
+    <string name="share_panel_failed">เปิดแผ่นแชร์ไม่ได้</string>
+</resources>

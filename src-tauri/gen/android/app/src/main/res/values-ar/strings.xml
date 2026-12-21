@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GitNoteA</string>
+    <string name="main_activity_title">GitNoteA</string>
+
+    <string name="open_with_other_app">فتح بتطبيق آخر</string>
+    <string name="share_pdf">مشاركة PDF</string>
+    <string name="pdf_generate_failed">تعذّر إنشاء ملف PDF</string>
+    <string name="pdf_windows_only">هذا الجهاز يدعم تسليم Windows فقط؛ سيتم نسخ ملف PDF إلى مجلد التنزيلات على جهاز الكمبيوتر</string>
+    <string name="share_panel_failed">تعذّر فتح لوحة المشاركة</string>
+</resources>

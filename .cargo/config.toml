@@ -1,0 +1,22 @@
+# Rust 連結器設定（Android 16 KB 分頁）
+#
+# Android 15 起有裝置以 16 KB 記憶體分頁運作（Pixel 8/9 的開發者選項、部分新機預設）。
+# 這類裝置只接受 **LOAD 段對齊 16 KB** 的原生函式庫；Rust 的 Android target 預設仍是
+# 4 KB（`llvm-readelf -l` 會看到 `Align 0x1000`），載入時就是
+# `UnsatisfiedLinkError: ... invalid ELF alignment`，App 一啟動就掛。
+#
+# Google Play 自 2025-11 起要求 targetSdk 35+ 的 App 支援 16 KB 分頁，所以這裡直接
+# 對所有 Android ABI 指定 16 KB 對齊（16 KB 對齊在 4 KB 分頁的裝置上也完全合法）。
+#
+# 對應的 Go 端設定在 `scripts/build-mobile-aar.sh`（gomobile 走 cgo，另用 CGO_LDFLAGS）。
+[target.aarch64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
+
+[target.x86_64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
+
+[target.armv7-linux-androideabi]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
+
+[target.i686-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
