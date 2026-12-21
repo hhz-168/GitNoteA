@@ -2,7 +2,9 @@ name: Desktop
 
 # Build desktop installers for Windows, macOS and Linux.
 # Runs on manual dispatch and on v* tags; tagged builds are attached
-# to a GitHub Release. Installers are unsigned.
+# to a GitHub Release. macOS builds are code-signed and notarized
+# when the Apple signing secrets are configured; other installers
+# are unsigned.
 on:
   workflow_dispatch:
   push:
@@ -39,6 +41,8 @@ jobs:
             sidecar: linux-amd64
             bundles: appimage,deb
             artifact: gitnotea-linux-x64
+    env:
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +56,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # web/package.json pins pnpm@12.25.1; corepack must activate the
+      # exact version or pnpm refuses to run (ERR_PNPM_BAD_PM_VERSION).
+      - name: Setup pnpm (pinned)
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.25.1 --activate
+          corepack pnpm --version
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -80,11 +92,36 @@ jobs:
       - name: Install frontend dependencies
         run: corepack pnpm --dir web install --frozen-lockfile
 
+      - name: Import Apple signing certificate
+        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        uses: apple-actions/import-codesign-certs@v2
+        with:
+          p12-file-base64: ${{ secrets.APPLE_CERTIFICATE }}
+          p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+
+      - name: Prepare Apple API key
+        if: runner.os == 'macOS'
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -z "$APPLE_API_KEY_P8" ] || [ -z "$APPLE_API_KEY" ]; then
+            echo "Apple API key secrets not configured; skipping notarization key setup"
+            exit 0
+          fi
+          mkdir -p "$HOME/private_keys"
+          KEY_PATH="$HOME/private_keys/AuthKey_${APPLE_API_KEY}.p8"
+          printf '%s' "$APPLE_API_KEY_P8" > "$KEY_PATH"
+          echo "APPLE_API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
       - name: Build installer
         shell: bash
         env:
           SIDECAR_TARGET: ${{ matrix.sidecar }}
           BUNDLES: ${{ matrix.bundles }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
         run: |
           args=(--targets "$SIDECAR_TARGET" --bundles "$BUNDLES")
           if [ "$RUNNER_OS" = "Windows" ]; then
