@@ -119,10 +119,22 @@ jobs:
         env:
           SIDECAR_TARGET: ${{ matrix.sidecar }}
           BUNDLES: ${{ matrix.bundles }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
         run: |
+          # Sign/notarize only when the certificate secret is present in
+          # this repository; a partial secret set makes codesign fail.
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            echo "APPLE_CERTIFICATE set: $([ -n "$APPLE_CERTIFICATE" ] && echo yes || echo no)"
+            echo "APPLE_SIGNING_IDENTITY set: $([ -n "$APPLE_SIGNING_IDENTITY" ] && echo yes || echo no)"
+            echo "APPLE_API_KEY set: $([ -n "$APPLE_API_KEY" ] && echo yes || echo no)"
+            if [ -z "$APPLE_CERTIFICATE" ]; then
+              echo "No Apple certificate secret in this repo; building unsigned macOS app"
+              unset APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_PATH
+            fi
+          fi
           args=(--targets "$SIDECAR_TARGET" --bundles "$BUNDLES")
           if [ "$RUNNER_OS" = "Windows" ]; then
             args+=(--portable)
