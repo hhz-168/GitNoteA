@@ -258,3 +258,12 @@ web 部署使用外部共用的精簡版文件服務 **onlyoffice-lite**（與�
 - 路徑一律先經 `VaultService.ResolveAssetAbsPath`，沿用既有的目錄穿越與 `_private` 鎖檢查；後端只接受「已存在於筆記庫內的檔案」才交給啟動器。
 - 不修改瀏覽器設定、不安裝任何擴充功能；只用 `ShellExecute`（Windows）／`open`（macOS）／`xdg-open`（Linux）啟動。
 - 分享／唯讀情境不開放外部程式開啟（會繞過權限），仍走 ONLYOFFICE 唯讀或下載。
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [hhz-168](https://github.com/hhz-168)
+- Approvers: [hhz-168](https://github.com/hhz-168)
+- Only Windows artifacts built by GitHub Actions from tagged releases of this public repository are submitted for signing; locally built binaries are never signed.
+- Privacy: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GitNoteA only connects to the Git hosting service (GitHub/GitLab/Gitea) and document service that the user configures.
