@@ -271,3 +271,5 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - Approvers: [hhz-168](https://github.com/hhz-168)
 - Only Windows artifacts built by GitHub Actions from tagged releases of this public repository are submitted for signing; locally built binaries are never signed.
 - Privacy: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GitNoteA only connects to the Git hosting service (GitHub/GitLab/Gitea) and document service that the user configures.
+
+> **Windows note:** Windows installers are not code-signed yet, so SmartScreen may show a warning on first run. Click **More info → Run anyway** to continue. macOS builds are signed and notarized.
