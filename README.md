@@ -10,6 +10,13 @@
 
 ![GitNoteA](assets/readme-mockup.png)
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Write and find fast](assets/gitnotea-feature-1.png) | ![Plain Markdown with images](assets/gitnotea-feature-2.png) |
+| ![Full-text search](assets/gitnotea-feature-3.png) | ![Themes, including dark](assets/gitnotea-feature-4.png) |
+
 A Synology Note Station / Evernote-style three-pane web notes system, natively compatible with Obsidian Markdown vaults (`YAML Frontmatter` + relative `attachments/` paths), supporting both:
 
 1. **Single-user Local mode**: mount a local Obsidian vault directly, coexisting in real time with local tools via `fsnotify` + `SSE`.

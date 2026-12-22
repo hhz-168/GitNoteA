@@ -10,6 +10,13 @@
 
 ![GitNoteA](assets/readme-mockup.png)
 
+## 畫面截圖
+
+| | |
+|---|---|
+| ![Write and find fast](assets/gitnotea-feature-1.png) | ![Plain Markdown with images](assets/gitnotea-feature-2.png) |
+| ![Full-text search](assets/gitnotea-feature-3.png) | ![Themes, including dark](assets/gitnotea-feature-4.png) |
+
 類 Synology Note Station / Evernote 三欄式 Web 雲端筆記系統，原生相容 Obsidian Markdown 筆記庫（`YAML Frontmatter` + `attachments/` 相對路徑），同時支援：
 1. **單人 Local 模式**：直接掛載本機 Obsidian Vault，透過 `fsnotify` + `SSE` 與本機工具雙向即時共存。
 2. **多用戶 Git + OAuth 模式**：每位使用者以 **GitHub / GitLab / Gitea (Forgejo)** OAuth 登入，將自己 Git 帳號下的儲存庫當作私人雲端筆記庫，並支援手動 `Fetch / Pull / Commit / Push`。
