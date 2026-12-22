@@ -8,6 +8,8 @@
   <a href="https://github.com/hhz-168/GitNoteA/releases/latest"><img alt="桌面版下載（Windows、macOS、Linux）" height="48" src="https://img.shields.io/badge/Desktop-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=for-the-badge"></a>
 </p>
 
+![GitNoteA](assets/readme-mockup.png)
+
 類 Synology Note Station / Evernote 三欄式 Web 雲端筆記系統，原生相容 Obsidian Markdown 筆記庫（`YAML Frontmatter` + `attachments/` 相對路徑），同時支援：
 1. **單人 Local 模式**：直接掛載本機 Obsidian Vault，透過 `fsnotify` + `SSE` 與本機工具雙向即時共存。
 2. **多用戶 Git + OAuth 模式**：每位使用者以 **GitHub / GitLab / Gitea (Forgejo)** OAuth 登入，將自己 Git 帳號下的儲存庫當作私人雲端筆記庫，並支援手動 `Fetch / Pull / Commit / Push`。

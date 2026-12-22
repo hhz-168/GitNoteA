@@ -8,6 +8,8 @@
   <a href="https://github.com/hhz-168/GitNoteA/releases/latest"><img alt="Desktop downloads for Windows, macOS and Linux" height="48" src="https://img.shields.io/badge/Desktop-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=for-the-badge"></a>
 </p>
 
+![GitNoteA](assets/readme-mockup.png)
+
 A Synology Note Station / Evernote-style three-pane web notes system, natively compatible with Obsidian Markdown vaults (`YAML Frontmatter` + relative `attachments/` paths), supporting both:
 
 1. **Single-user Local mode**: mount a local Obsidian vault directly, coexisting in real time with local tools via `fsnotify` + `SSE`.
