@@ -1,0 +1,52 @@
+name: Bug report / 錯誤回報
+description: Something is not working as expected / 功能不如預期
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do not include real tokens, passwords,
+        or private note contents. / 感謝回報！請不要附上真實 Token、密碼或私人筆記內容。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / 平台
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Android
+        - iOS
+        - Web
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version / App 版本
+      placeholder: e.g. 1.1.2 (Settings → About / 設定 → 關於)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / 發生了什麼？
+      description: What did you expect, and what happened instead? / 你預期什麼，實際發生什麼？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 重現步驟
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or extra info / 截圖或其他資訊
+      description: Screenshots help a lot. Redact private notes and tokens first. / 截圖很有幫助，請先遮蔽私人筆記與 Token。

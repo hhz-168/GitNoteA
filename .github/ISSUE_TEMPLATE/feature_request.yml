@@ -1,0 +1,23 @@
+name: Feature request / 功能建議
+description: Suggest an idea for GitNoteA / 提出新功能想法
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve? / 想解決什麼問題？
+      description: Describe the situation where you need this. / 描述你需要這個功能的情境。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / 建議的做法
+      description: How would you like it to work? / 你希望它怎麼運作？
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / 考慮過的其他做法
