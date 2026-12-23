@@ -270,8 +270,8 @@ function toggleExpand(ev: MouseEvent) {
   background: rgba(255, 255, 255, 0.06);
 }
 .folder-row.is-selected {
-  background: rgba(5, 150, 105, 0.12);
-  color: #047857;
+  background: color-mix(in srgb, var(--ws-accent, #00a82d) 12%, transparent);
+  color: var(--ws-accent-hover, #008f26);
 }
 :global(.dark .folder-row.is-selected) {
   background: rgba(16, 185, 129, 0.2);

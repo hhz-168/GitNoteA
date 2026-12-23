@@ -191,20 +191,34 @@ html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
 
 /* 工作區主題變數：預設為淺色，.dark 為深色；其他主題由 theme/themes.ts 以 inline style 覆寫 */
 :root {
-  --ws-sidebar: #f3f1ec;
-  --ws-list: #f7f6f3;
-  --ws-header: #fbfaf7;
+  /* Evernote 風預設（light）：乾淨白／淺灰底、綠色主色、克制分隔線 */
+  --ws-accent: #00a82d;
+  --ws-accent-hover: #008f26;
+  --ws-sidebar: #f8f8f8;
+  --ws-list: #ffffff;
+  --ws-header: #ffffff;
   --ws-detail: #ffffff;
-  --ws-input: #ffffff;
-  --ws-text: #3f3a34;
-  --ws-muted: #8a8175;
+  --ws-input: #f2f2f2;
+  --ws-text: #333333;
+  --ws-muted: #737373;
   --ws-row-active: #ffffff;
-  --ws-row-hover: rgba(255, 255, 255, 0.72);
-  --ws-title: #2c2824;
-  --ws-date: #9a9186;
-  --ws-nb: #6d655c;
-  --ws-sep: #c4bdb3;
+  --ws-row-hover: rgba(0, 168, 45, 0.05);
+  --ws-title: #1a1a1a;
+  --ws-date: #a6a6a6;
+  --ws-nb: #595959;
+  --ws-sep: #d9d9d9;
 }
+/* 各主題的 accent：共用元件（主按鈕、選取列、資料夾選取）讀 --ws-accent，
+   切主題時主色跟著換，不會全部變 Evernote 綠。 */
+html[data-theme='dark'] { --ws-accent: #00c853; --ws-accent-hover: #00a82d; }
+html[data-theme='sepia'] { --ws-accent: #a67c2e; --ws-accent-hover: #8f6a24; }
+html[data-theme='midnight'] { --ws-accent: #5b8cff; --ws-accent-hover: #4070e0; }
+html[data-theme='forest'] { --ws-accent: #3fae6a; --ws-accent-hover: #2f9457; }
+html[data-theme='sakura'] { --ws-accent: #e56b9f; --ws-accent-hover: #d14d85; }
+html[data-theme='ocean'] { --ws-accent: #0e9bb5; --ws-accent-hover: #0b8299; }
+html[data-theme='lavender'] { --ws-accent: #7c5cd6; --ws-accent-hover: #6847c2; }
+html[data-theme='sunset'] { --ws-accent: #f08a3c; --ws-accent-hover: #d9732a; }
+html[data-theme='amoled'] { --ws-accent: #00e676; --ws-accent-hover: #00c853; }
 .dark {
   --ws-sidebar: var(--color-zinc-900);
   --ws-list: #1c1b19;
@@ -231,6 +245,43 @@ html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
 }
 .ws-detail {
   background-color: var(--ws-detail);
+}
+
+/*
+ * ── 圖示風格（隨主題變）────────────────────────────────────────────────────
+ * lucide 圖示是 stroke=currentColor 的線條 svg；主題以 --icon-* 變數
+ * （theme/themes.ts）決定線條粗細、雙色填色與光暈，這裡統一套用。
+ * 純呈現層：不改任何圖示元件的 props／事件，語意色（刪除紅、成功綠）
+ * 仍由 currentColor 決定，填色只是半透明同色系襯底。
+ * fill/stroke-width 寫在 svg 本身即可被子路徑繼承；個別路徑若自帶
+ * fill="currentColor"（少數實心圖示）不受影響。
+ */
+:root {
+  --icon-stroke-width: 2;
+  --icon-fill: none;
+  --icon-filter: none;
+}
+svg.lucide {
+  stroke-width: var(--icon-stroke-width);
+  fill: var(--icon-fill);
+  filter: var(--icon-filter);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 140ms ease;
+}
+/* 按鈕 hover 時圖示微放大；旋轉中的 loading 圖示不套用，避免打架 */
+button:hover:not(:disabled) > svg.lucide:not(.animate-spin),
+a:hover > svg.lucide:not(.animate-spin) {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  svg.lucide {
+    transition: none;
+  }
+  button:hover:not(:disabled) > svg.lucide,
+  a:hover > svg.lucide {
+    transform: none;
+  }
 }
 
 /*
@@ -285,7 +336,7 @@ html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
   }
   /* 鍵盤操作要看得到焦點；滑鼠點擊不顯示光暈 */
   .btn:focus-visible {
-    outline: 2px solid rgb(16 185 129);
+    outline: 2px solid var(--ws-accent);
     outline-offset: 2px;
   }
   .btn > svg {
@@ -309,11 +360,11 @@ html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
 
   /* 變體 */
   .btn-primary {
-    background-color: rgb(5 150 105);
+    background-color: var(--ws-accent);
     color: #fff;
   }
   .btn-primary:hover:not(:disabled) {
-    background-color: rgb(4 120 87);
+    background-color: var(--ws-accent-hover);
   }
   .dark .btn-primary {
     background-color: rgb(16 185 129);
@@ -453,9 +504,9 @@ html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
    */
   .surface-card {
     background-color: #ffffff;
-    border: 1px solid rgb(226 232 240);
-    border-radius: 1rem;
-    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+    border: 1px solid rgb(230 230 230);
+    border-radius: 0.625rem;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06);
     /* RTL 長文案／nowrap 按鈕時避免把父層撑出視窗 */
     min-width: 0;
     max-width: 100%;
@@ -506,7 +557,7 @@ html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
     padding: 3px;
     border-radius: 0.625rem;
     background-color: rgb(241 245 249);
-    border: 1px solid rgb(226 232 240);
+    border: 1px solid rgb(230 230 230);
   }
   .dark .seg {
     background-color: rgb(39 39 42);
@@ -532,7 +583,7 @@ html[dir='rtl'] .v-binder-follower-container .n-cascader-menu {
   }
   .seg-btn-active {
     background-color: #ffffff;
-    color: rgb(4 120 87);
+    color: var(--ws-accent-hover);
     box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.08);
   }
   .dark .seg-btn {

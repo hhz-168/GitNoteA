@@ -30,6 +30,8 @@ export const settingsEn = {
   'settings.version.current': 'Current version',
   'settings.version.currentValue': 'Current version: {version}',
   'settings.version.upToDate': 'You are running the latest version.',
+  'settings.version.available': 'A new version {version} is available.',
+  'settings.version.checkError': 'Could not check for updates. You can open GitHub Releases to check manually.',
   'settings.version.manual': 'Updates are handled by {store}. Open it to see whether a newer version is available.',
   'settings.version.open': 'Open {store}',
   'settings.version.notConfigured': 'This build has no update source configured yet, so updates have to be checked manually.',
@@ -153,7 +155,12 @@ export const settingsEn = {
   'theme.dark': 'Dark',
   'theme.sepia': 'Warm sepia',
   'theme.midnight': 'Midnight blue',
-  'theme.forest': 'Forest green'
+  'theme.forest': 'Forest green',
+  'theme.sakura': 'Sakura pink',
+  'theme.ocean': 'Ocean breeze',
+  'theme.lavender': 'Lavender',
+  'theme.sunset': 'Sunset glow',
+  'theme.amoled': 'Pure black'
 } as const
 
 export type SettingsKey = keyof typeof settingsEn
@@ -181,6 +188,8 @@ export const settingsZh: Record<SettingsKey, string> = {
   'settings.version.current': '目前版本',
   'settings.version.currentValue': '目前版本：{version}',
   'settings.version.upToDate': '已是最新版本。',
+  'settings.version.available': '有新版本 {version} 可以下載。',
+  'settings.version.checkError': '檢查更新失敗，可以開啟 GitHub Releases 自行確認。',
   'settings.version.manual': '{store} 負責這個版本的更新，開啟後即可看到是否有較新版本。',
   'settings.version.open': '開啟{store}',
   'settings.version.notConfigured': '這個版本尚未接上更新來源，請自行確認是否有新版。',
@@ -304,5 +313,10 @@ export const settingsZh: Record<SettingsKey, string> = {
   'theme.dark': '深色',
   'theme.sepia': '護眼米黃',
   'theme.midnight': '午夜藍',
-  'theme.forest': '森林墨綠'
+  'theme.forest': '森林墨綠',
+  'theme.sakura': '櫻花粉',
+  'theme.ocean': '海洋微風',
+  'theme.lavender': '薰衣草紫',
+  'theme.sunset': '夕陽暖橘',
+  'theme.amoled': '純黑'
 }

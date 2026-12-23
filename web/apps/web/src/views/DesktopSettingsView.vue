@@ -208,8 +208,8 @@ function channelLabel(channel: UpdateCheckResult['channel']): string {
 /**
  * 手動檢查更新。
  *
- * 目前沒有可靠的版本來源，所以 `checkForUpdates()` 一律回報「請到商店／發佈頁確認」；
- * 這裡只負責把結果講清楚，未來接上比對邏輯時這個函式不必改。
+ * 桌面版查 GitHub Releases 比對版本（跟 FileMgrA 一樣），有新版給連結；
+ * Android／iOS 帶使用者去商店。這裡只負責把結果講清楚。
  */
 async function runUpdateCheck(): Promise<void> {
   if (checkingUpdate.value) return
@@ -225,9 +225,16 @@ async function runUpdateCheck(): Promise<void> {
 function showUpdateResult(res: UpdateCheckResult): void {
   const store = channelLabel(res.channel)
   const body =
-    res.status === 'manual'
-      ? t('settings.version.manual', { store })
-      : t('settings.version.notConfigured')
+    res.status === 'available'
+      ? t('settings.version.available', { version: res.version })
+      : res.status === 'upToDate'
+        ? t('settings.version.upToDate')
+        : res.status === 'error'
+          ? t('settings.version.checkError')
+          : res.status === 'manual'
+            ? t('settings.version.manual', { store })
+            : t('settings.version.notConfigured')
+  const url = 'url' in res ? res.url : ''
   dialog.info({
     title: t('settings.version.dialogTitle'),
     content: () =>
@@ -235,15 +242,14 @@ function showUpdateResult(res: UpdateCheckResult): void {
         h('div', { style: 'font-size:13px;' }, t('settings.version.currentValue', { version: versionText.value })),
         h('div', { style: 'font-size:13px;opacity:.75;line-height:1.6;' }, body)
       ]),
-    positiveText: res.status === 'manual' ? t('settings.version.open', { store }) : undefined,
-    negativeText: res.status === 'manual' ? t('common.cancel') : undefined,
+    positiveText: url ? t('settings.version.open', { store }) : undefined,
+    negativeText: url ? t('common.cancel') : undefined,
     // 外部連結在原生模式會由 native-actions 攔下來交給系統瀏覽器／商店。
-    onPositiveClick:
-      res.status === 'manual'
-        ? () => {
-            window.open(res.url, '_blank', 'noopener')
-          }
-        : undefined
+    onPositiveClick: url
+      ? () => {
+          window.open(url, '_blank', 'noopener')
+        }
+      : undefined
   })
 }
 

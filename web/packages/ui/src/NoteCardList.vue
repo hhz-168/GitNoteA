@@ -917,13 +917,13 @@ function shortNotebook(path: string): string {
   align-items: center;
   gap: 4px;
   padding: 0 10px;
-  background: #2f6f4e;
+  background: var(--ws-accent, #00a82d);
   color: white;
   font-size: 12px;
   font-weight: 600;
 }
 .primary-btn:hover {
-  background: #275c41;
+  background: var(--ws-accent-hover, #008f26);
 }
 .note-list__search {
   margin-top: 10px;
@@ -978,12 +978,12 @@ function shortNotebook(path: string): string {
   margin: 0;
   padding: 12px 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 10px;
   /*
    * 不透明底色蓋住後面的刪除鈕；hover／選取用 ::before 疊色。
    */
   background-color: var(--ws-row-active, #fff);
-  box-shadow: 0 1px 2px rgba(63, 58, 52, 0.05), 0 0 0 1px rgba(63, 58, 52, 0.04);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.05);
   text-align: start;
   cursor: pointer;
   display: flex;
@@ -1007,7 +1007,7 @@ function shortNotebook(path: string): string {
   cursor: grabbing;
 }
 .note-row:focus-visible {
-  outline: 2px solid #059669;
+  outline: 2px solid var(--ws-accent, #00a82d);
   outline-offset: 2px;
 }
 .note-row::before {
@@ -1097,11 +1097,11 @@ function shortNotebook(path: string): string {
   }
 }
 .note-row.is-checked::before {
-  background-color: rgba(47, 111, 78, 0.12);
-  box-shadow: inset 3px 0 0 #2f6f4e;
+  background-color: color-mix(in srgb, var(--ws-accent, #00a82d) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--ws-accent, #00a82d);
 }
 :global([dir='rtl'] .note-row.is-checked::before) {
-  box-shadow: inset -3px 0 0 #2f6f4e;
+  box-shadow: inset -3px 0 0 var(--ws-accent, #00a82d);
 }
 .bulk-bar {
   display: flex;
@@ -1110,7 +1110,7 @@ function shortNotebook(path: string): string {
   gap: 8px;
   padding: 6px 14px;
   font-size: 12.5px;
-  background: #2f6f4e;
+  background: var(--ws-accent, #00a82d);
   color: #fff;
 }
 .bulk-bar__actions {
@@ -1139,14 +1139,14 @@ function shortNotebook(path: string): string {
   background-color: var(--ws-row-hover);
 }
 .note-row.is-active::before {
-  background-color: rgba(47, 111, 78, 0.1);
-  box-shadow: inset 3px 0 0 #2f6f4e;
+  background-color: color-mix(in srgb, var(--ws-accent, #00a82d) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--ws-accent, #00a82d);
 }
 :global([dir='rtl'] .note-row.is-active::before) {
-  box-shadow: inset -3px 0 0 #2f6f4e;
+  box-shadow: inset -3px 0 0 var(--ws-accent, #00a82d);
 }
 :global(.dark) .note-row.is-active::before {
-  background-color: rgba(47, 111, 78, 0.22);
+  background-color: color-mix(in srgb, var(--ws-accent, #00a82d) 22%, transparent);
 }
 .note-row__main {
   flex: 1;

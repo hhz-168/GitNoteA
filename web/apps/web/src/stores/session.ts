@@ -84,10 +84,22 @@ export const useSessionStore = defineStore('session', () => {
   const gitMode = computed(() => !authEnabled.value || mode.value === 'oauth')
 
   const themeId = useStorage<ThemeId>('webnote_theme', defaultThemeId())
-  const isDark = computed(() => getTheme(themeId.value).dark)
-  watch(themeId, (id) => applyTheme(id), { immediate: true })
+  /**
+   * 主題 hover 預覽：只影響畫面（applyTheme + Naive 深淺），不寫入
+   * localStorage。選單移出／關閉／Esc 時由呼叫端清掉，回到 themeId；
+   * 點選確認時 setTheme 會先清預覽再寫入持久化主題。
+   */
+  const previewThemeId = ref<ThemeId | null>(null)
+  const effectiveThemeId = computed(() => previewThemeId.value ?? themeId.value)
+  const isDark = computed(() => getTheme(effectiveThemeId.value).dark)
+  watch(effectiveThemeId, (id) => applyTheme(id), { immediate: true })
+
+  function previewTheme(id: ThemeId | null) {
+    previewThemeId.value = id
+  }
 
   function setTheme(id: ThemeId) {
+    previewThemeId.value = null
     themeId.value = id
   }
 
@@ -357,6 +369,8 @@ export const useSessionStore = defineStore('session', () => {
     gitMode,
     isDark,
     themeId,
+    previewThemeId,
+    previewTheme,
     setTheme,
     showPrivateUnlockModal,
     initSession,

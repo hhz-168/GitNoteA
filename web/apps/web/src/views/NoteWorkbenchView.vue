@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { ref, computed, h, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced, useEventListener } from '@vueuse/core'
-import { useDialog, useMessage, NDropdown } from 'naive-ui'
+import { useDialog, useMessage, NDropdown, type DropdownOption } from 'naive-ui'
 import { THEMES, themeLabel, type ThemeId } from '@/theme/themes'
 import {
   ThreePaneLayout,
@@ -20,6 +20,8 @@ import { downloadAttachment, openAttachmentInSystemApp } from '@/native-actions'
 import { createShareSource, type ShareSession } from '@/api/shareSource'
 import { t } from '@/i18n'
 import { useSessionStore } from '@/stores/session'
+import { APP_DOWNLOAD_URLS, type AppDownloadId } from '@/updates'
+import { appPlatform } from '@/app-info'
 import { useLogout } from '@/composables/useLogout'
 import {
   consumeDoubleBackToExit,
@@ -39,15 +41,19 @@ import NoteDiffModal from '@/components/NoteDiffModal.vue'
 import type { ShareTargetType } from '@webnote/shared-types'
 import BrandMark from '@/components/BrandMark.vue'
 import {
+  Apple,
   ArrowLeft,
+  ExternalLink,
   KeyRound,
   Lock,
   LogOut,
   Menu,
+  Monitor,
   MoreHorizontal,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  Play,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -70,11 +76,40 @@ const queryClient = useQueryClient()
 const message = useMessage()
 const dialog = useDialog()
 
-// 主題選單：目前使用中的主題前面打勾
+// 主題選單：色塊＋名稱，目前使用中的主題前面打勾。
+// hover 立刻預覽（只套畫面、不持久化）；移出選單、關閉選單（含 Esc／點外面）
+// 都還原成已確認的主題；點選才由 session.setTheme 正式生效並寫入設定。
+let themeMenuEl: HTMLElement | null = null
+function restoreThemePreview() {
+  session.previewTheme(null)
+}
+function onThemeMenuShow(show: boolean) {
+  if (!show) {
+    restoreThemePreview()
+    themeMenuEl?.removeEventListener('mouseleave', restoreThemePreview)
+    themeMenuEl = null
+    return
+  }
+  // 選單是 teleport 到 body 的浮層，開啟後才抓得到容器來掛 mouseleave 還原。
+  nextTick(() => {
+    const menus = document.querySelectorAll<HTMLElement>('.n-dropdown-menu')
+    themeMenuEl = menus[menus.length - 1] ?? null
+    themeMenuEl?.addEventListener('mouseleave', restoreThemePreview)
+  })
+}
 const themeOptions = computed(() =>
   THEMES.map((theme) => ({
     key: theme.id,
-    label: `${theme.id === session.themeId ? '✓ ' : '    '}${themeLabel(theme.id)}`
+    props: {
+      onMouseenter: () => session.previewTheme(theme.id)
+    },
+    label: () =>
+      h('span', { style: 'display:inline-flex;align-items:center;gap:8px;' }, [
+        h('span', {
+          style: `width:14px;height:14px;border-radius:4px;flex-shrink:0;background:${theme.swatch};border:1px solid rgba(128,128,128,0.45);`
+        }),
+        h('span', `${theme.id === session.themeId ? '✓ ' : ''}${themeLabel(theme.id)}`)
+      ])
   }))
 )
 
@@ -231,10 +266,68 @@ const showAccountAvatar = computed(
   () => Boolean(session.avatar) && !session.workspace?.localOnly && accountLabel.value !== 'local'
 )
 
-const userMenuOptions = computed(() => {
-  const opts: Array<{ key: string; label: string } | { type: 'divider'; key: string }> = [
-    { key: 'switch-repo', label: t('wb.menu.switchRepo') }
+/**
+ * 「下載其他版本」選單區段：iOS／Android 商店頁與桌面版 GitHub Release。
+ * 每列兩行（平台名＋去哪下載），右側外部連結圖示提示會離開 App；
+ * 桌面版三個系統共用一個 Release 頁，不拆三列（安裝包檔名含版號，直連會失效）。
+ */
+function downloadMenuOptions(): DropdownOption[] {
+  const item = (
+    id: AppDownloadId,
+    icon: typeof Apple,
+    labelKey: 'wb.menu.downloadIos' | 'wb.menu.downloadAndroid' | 'wb.menu.downloadDesktop',
+    sub: string
+  ): DropdownOption => ({
+    key: `download-${id}`,
+    icon: () => h(icon, { class: 'w-4 h-4' }),
+    label: () =>
+      h('span', { style: 'display:flex;align-items:center;gap:16px;' }, [
+        h('span', { style: 'display:flex;flex-direction:column;line-height:1.3;' }, [
+          h('span', t(labelKey)),
+          h('span', { style: 'font-size:11px;opacity:0.55;' }, sub)
+        ]),
+        h(ExternalLink, {
+          class: 'w-3.5 h-3.5 shrink-0',
+          style: 'opacity:0.45;margin-inline-start:auto;'
+        })
+      ])
+  })
+  // 依目前平台過濾：不顯示自己這台的版本；iOS 與 Android 也不互相顯示對方商店
+  // （Apple 審查規範 2.3.10 禁止在 App 內出現其他行動平台／替代商店，Play 版同理避免）。
+  // 結果：iOS／Android 只剩桌面版，桌面版剩 iOS＋Android，Web 三個都顯示。
+  const platform = appPlatform()
+  const items = [
+    item('ios', Apple, 'wb.menu.downloadIos', 'App Store'),
+    item('android', Play, 'wb.menu.downloadAndroid', 'Google Play'),
+    item('desktop', Monitor, 'wb.menu.downloadDesktop', 'Windows · macOS · Linux · GitHub')
+  ].filter((option) => {
+    const id = String(option.key).slice('download-'.length)
+    if (id === platform) return false
+    if (platform === 'ios' && id === 'android') return false
+    if (platform === 'android' && id === 'ios') return false
+    return true
+  })
+  return [
+    { type: 'divider', key: 'd-downloads' },
+    {
+      type: 'render',
+      key: 'downloads-header',
+      render: () =>
+        h(
+          'div',
+          {
+            style:
+              'padding:6px 12px 2px;font-size:11px;font-weight:600;letter-spacing:0.04em;opacity:0.55;'
+          },
+          t('wb.menu.downloads')
+        )
+    },
+    ...items
   ]
+}
+
+const userMenuOptions = computed(() => {
+  const opts: DropdownOption[] = [{ key: 'switch-repo', label: t('wb.menu.switchRepo') }]
   if (session.authEnabled && session.isAdmin) {
     opts.push({ type: 'divider', key: 'd-admin' })
     opts.push({ key: 'admin-settings', label: t('wb.menu.adminSettings') })
@@ -242,6 +335,7 @@ const userMenuOptions = computed(() => {
   // Web 與 Desktop 皆提供設定頁（重建索引、匯入筆記、語言等收進設定頁）。
   opts.push({ type: 'divider', key: 'd-settings' })
   opts.push({ key: 'settings', label: t('wb.menu.settings') })
+  opts.push(...downloadMenuOptions())
   // 桌面單機版沒有 WebNote 帳號，登出只會掉回不存在的登入頁。
   if (session.authEnabled) {
     opts.push({ type: 'divider', key: 'd2' }, { key: 'logout', label: t('wb.menu.logout') })
@@ -251,11 +345,12 @@ const userMenuOptions = computed(() => {
 
 /** Local 模式次要選單 */
 const localMoreOptions = computed(() => {
-  const opts: Array<{ key: string; label: string }> = []
+  const opts: DropdownOption[] = []
   if (session.authEnabled && session.isAdmin) {
     opts.push({ key: 'admin-settings', label: t('wb.menu.adminSettings') })
   }
   opts.push({ key: 'settings', label: t('wb.menu.settings') })
+  opts.push(...downloadMenuOptions())
   return opts
 })
 
@@ -1438,6 +1533,14 @@ function handleUserMenuSelect(key: string | number) {
     case 'logout':
       handleLogout()
       break
+    case 'download-ios':
+    case 'download-android':
+    case 'download-desktop': {
+      const id = String(key).slice('download-'.length) as AppDownloadId
+      // 原生 App 內 window.open 已被改走系統瀏覽器／商店 App（見 native-actions）
+      window.open(APP_DOWNLOAD_URLS[id], '_blank', 'noopener')
+      break
+    }
   }
 }
 
@@ -1787,6 +1890,7 @@ onBeforeUnmount(() => {
             trigger="click"
             placement="bottom-end"
             :options="themeOptions"
+            @update:show="onThemeMenuShow"
             @select="(key: string | number) => session.setTheme(String(key) as ThemeId)"
           >
             <button

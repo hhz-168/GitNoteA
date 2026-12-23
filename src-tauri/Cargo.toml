@@ -1,6 +1,6 @@
 [package]
 name = "gitnotea-desktop"
-version = "0.1.0"
+version = "0.2.0"
 description = "GitNoteA 桌面版（Tauri v2 + Go sidecar）"
 authors = ["houzin"]
 edition = "2021"

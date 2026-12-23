@@ -10,7 +10,7 @@
 
 ![GitNoteA](assets/readme-mockup.png)
 
-## 畫面截圖
+## Screenshots
 
 | | |
 |---|---|
