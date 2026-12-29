@@ -8,6 +8,9 @@
   <a href="https://github.com/hhz-168/GitNoteA/releases/latest"><img alt="桌面版下載（Windows、macOS、Linux）" height="48" src="https://img.shields.io/badge/Desktop-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=for-the-badge"></a>
 </p>
 
+
+🌐 **官方網站**：https://hhz-168.github.io/GitNoteA/
+
 ![GitNoteA](assets/readme-mockup.png)
 
 ## Screenshots

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitNoteA — 存在自己 Git 裡的 Markdown 筆記</title>
+<meta name="description" content="GitNoteA 是一套筆記就是純文字檔的筆記 App：筆記庫就是一個 Git 儲存庫，放在 GitHub、GitLab 或自架 Gitea，離線優先、同步看得到差異、全文搜尋。Windows、macOS、Linux、iOS、Android，開源。">
+<link rel="icon" href="icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: #17251e;
+         background: linear-gradient(160deg, #e9f7ee 0%, #eef4ff 55%, #fff 100%); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 72px; }
+  header { display: flex; align-items: center; gap: 14px; }
+  header img { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 6px 18px rgba(10,140,80,.35); }
+  header .name { font-size: 22px; font-weight: 800; }
+  header .lang { margin-left: auto; display: flex; gap: 8px; }
+  header .lang button { border: 1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.8);
+    border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+  header .lang button.on { background: linear-gradient(120deg,#0a9d63,#12805c); color: #fff; border-color: transparent; }
+  .hero { margin-top: 56px; text-align: center; }
+  h1 { font-size: clamp(34px, 5.5vw, 54px); line-height: 1.15; letter-spacing: -.5px; }
+  h1 .grad { background: linear-gradient(120deg,#0a9d63,#1abfb3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin: 18px auto 0; max-width: 760px; font-size: 18px; line-height: 1.65; color: #45544c; }
+  .cta { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .cta a { text-decoration: none; font-weight: 700; border-radius: 16px; padding: 14px 24px; font-size: 16px; }
+  .cta .main { background: linear-gradient(120deg,#0a9d63,#12805c); color: #fff; box-shadow: 0 10px 24px rgba(10,140,80,.35); }
+  .cta .ghost { background: rgba(255,255,255,.85); color: #17251e; border: 1px solid rgba(0,0,0,.08); }
+  .shot { margin-top: 44px; }
+  .shot img { width: 100%; border-radius: 20px; box-shadow: 0 30px 60px rgba(15,60,40,.25); }
+  .feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 64px; }
+  .feat { background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.05); border-radius: 20px; padding: 22px; }
+  .feat .ico { font-size: 30px; }
+  .feat h3 { margin: 10px 0 6px; font-size: 17px; }
+  .feat p { color: #45544c; line-height: 1.6; font-size: 15px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 64px; }
+  .gallery figure { background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.05); border-radius: 20px; padding: 14px; }
+  .gallery img { width: 100%; border-radius: 12px; display: block; }
+  .gallery figcaption { margin-top: 10px; font-size: 15px; font-weight: 700; text-align: center; }
+  footer { margin-top: 64px; color: #7d8a82; font-size: 14px; display: flex; gap: 18px; flex-wrap: wrap; }
+  footer a { color: #0a9d63; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="GitNoteA">
+    <div class="name">GitNoteA</div>
+    <div class="lang">
+      <button data-l="zh" class="on">繁中</button>
+      <button data-l="en">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 data-i="title">筆記存在<span class="grad">自己的 Git</span> 裡</h1>
+    <p class="sub" data-i="sub">GitNoteA 的筆記庫就是一個 Git 儲存庫——放在 GitHub、GitLab 或自架的 Gitea。每篇筆記都是一個純文字 .md 檔，沒有專有格式；離線照樣寫，同步前逐篇看差異，資料完全是你自己的。</p>
+    <div class="cta">
+      <a class="main" href="https://github.com/hhz-168/GitNoteA/releases/latest" data-i="cta1">桌面版下載</a>
+      <a class="ghost" href="https://apps.apple.com/app/id6847225872">App Store</a>
+      <a class="ghost" href="https://play.google.com/store/apps/details?id=com.houzin.webnote">Google Play</a>
+      <a class="ghost" href="https://github.com/hhz-168/GitNoteA" data-i="cta2">GitHub 原始碼</a>
+    </div>
+    <div class="shot"><img src="hero.png" alt="GitNoteA screenshot"></div>
+  </section>
+
+  <section class="feats">
+    <div class="feat"><div class="ico">📄</div><h3 data-i="f1t">純文字 Markdown</h3><p data-i="f1p">每篇筆記就是一個 .md 檔，相容 Obsidian 筆記庫（YAML Frontmatter + attachments/ 相對路徑），十年後還打得開。</p></div>
+    <div class="feat"><div class="ico">🔀</div><h3 data-i="f2t">同步看得到差異</h3><p data-i="f2p">Fetch、Pull、Commit、Push 都是你看得到、能決定的動作；同步前逐篇看差異、單篇還原，不怕被覆寫。</p></div>
+    <div class="feat"><div class="ico">📴</div><h3 data-i="f3t">離線優先</h3><p data-i="f3p">讀寫直接存在裝置上，不用等同步。網路斷了照樣寫，恢復後再推上去。</p></div>
+    <div class="feat"><div class="ico">🔍</div><h3 data-i="f4t">全文搜尋</h3><p data-i="f4p">Ctrl+K 搜標題與內容，搜尋結果能在筆記裡上下跳到每一個命中處。</p></div>
+    <div class="feat"><div class="ico">🖼️</div><h3 data-i="f5t">圖片複製貼上</h3><p data-i="f5p">所見即所得編輯，複製圖片、文字與圖片一起複製貼上、長按圖片複製；貼上網頁內容自動整理排版。</p></div>
+    <div class="feat"><div class="ico">🔑</div><h3 data-i="f6t">一鍵授權登入</h3><p data-i="f6p">GitHub、GitLab、Gitea 一鍵 OAuth 授權，不必再貼 Token。開源專案，原始碼公開。</p></div>
+  </section>
+
+  <section class="gallery">
+    <figure><img src="feature-1.png" alt=""><figcaption data-i="g1">三欄式工作台，寫作與查找都快</figcaption></figure>
+    <figure><img src="feature-2.png" alt=""><figcaption data-i="g2">純文字 Markdown，圖文並排</figcaption></figure>
+    <figure><img src="feature-3.png" alt=""><figcaption data-i="g3">全文搜尋，命中處逐一跳轉</figcaption></figure>
+    <figure><img src="feature-4.png" alt=""><figcaption data-i="g4">多種主題，含深色模式</figcaption></figure>
+  </section>
+
+  <footer>
+    <span>© 2026 HAO FU TECHNOLOGY CO., LTD.</span>
+    <a href="https://github.com/hhz-168/GitNoteA" data-i="repo">GitHub 專案</a>
+    <a href="https://github.com/hhz-168/GitNoteA/issues" data-i="support">支援</a>
+    <a href="https://github.com/hhz-168/GitNoteA/releases/latest" data-i="dl">下載</a>
+  </footer>
+</div>
+<script>
+const I = {
+  en: {
+    title: 'Notes in <span class="grad">your own Git</span> repository',
+    sub: "GitNoteA's notebook is a Git repository — on GitHub, GitLab, or your own Gitea. Every note is a plain-text .md file with no proprietary format; write offline, review diffs note by note before syncing, and your data stays yours.",
+    cta1: "Download for desktop", cta2: "Source on GitHub",
+    f1t: "Plain-text Markdown", f1p: "Every note is a .md file, compatible with Obsidian vaults (YAML frontmatter + attachments/ relative paths) — still readable in ten years.",
+    f2t: "Sync with visible diffs", f2p: "Fetch, pull, commit, and push are actions you see and decide. Review diffs per note and restore individually before syncing.",
+    f3t: "Offline first", f3p: "Reads and writes happen on your device, no waiting for sync. Keep writing without a network and push later.",
+    f4t: "Full-text search", f4p: "Ctrl+K searches titles and content; jump between every hit inside a note.",
+    f5t: "Copy & paste images", f5p: "WYSIWYG editing with image copy, mixed text-and-image copy/paste, long-press to copy, and tidy pasting from web pages.",
+    f6t: "One-tap sign-in", f6p: "OAuth sign-in for GitHub, GitLab, and Gitea — no tokens to paste. Open source, code on GitHub.",
+    g1: "Three-pane workspace: write and find fast",
+    g2: "Plain Markdown with images",
+    g3: "Full-text search with hit navigation",
+    g4: "Themes, including dark",
+    repo: "GitHub project", support: "Support", dl: "Downloads"
+  }
+};
+const orig = {};
+document.querySelectorAll("[data-i]").forEach(el => orig[el.dataset.i] = el.innerHTML);
+function setLang(l) {
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  document.querySelectorAll("[data-i]").forEach(el => {
+    el.innerHTML = (l === "zh" ? orig[el.dataset.i] : (I[l][el.dataset.i] || orig[el.dataset.i]));
+  });
+  document.documentElement.lang = l === "zh" ? "zh-Hant" : l;
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
+if (!navigator.language.startsWith("zh")) setLang("en");
+</script>
+</body>
+</html>
