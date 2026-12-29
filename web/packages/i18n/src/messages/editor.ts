@@ -26,6 +26,11 @@ export const editorEn = {
   'editor.boldShortcut': 'Bold ({shortcut})',
   'editor.italicShortcut': 'Italic ({shortcut})',
 
+  'editor.copyImage': 'Copy image',
+  'editor.imageCopied': 'Image copied',
+  'editor.copyImageFailed': 'Failed to copy the image',
+  'editor.pasteFailed': 'Paste failed; text was pasted without the image',
+  'editor.pasteAbortedNoteChanged': 'Paste cancelled because the note changed',
   'editor.insertAttachment': 'Insert image/attachment',
   'editor.insertAttachmentHint': 'Insert an image or attachment (you can also paste a screenshot with Ctrl+V)',
   'editor.insertSourceTitle': 'Add to note',
@@ -75,6 +80,11 @@ export const editorZh: Record<EditorKey, string> = {
   'editor.boldShortcut': '粗體 ({shortcut})',
   'editor.italicShortcut': '斜體 ({shortcut})',
 
+  'editor.copyImage': '複製圖片',
+  'editor.imageCopied': '圖片已複製',
+  'editor.copyImageFailed': '複製圖片失敗',
+  'editor.pasteFailed': '貼上失敗，已只貼上文字',
+  'editor.pasteAbortedNoteChanged': '已切換筆記，貼上已取消',
   'editor.insertAttachment': '插入圖片/附件',
   'editor.insertAttachmentHint': '插入圖片或附件（亦可直接 Ctrl+V 貼上截圖）',
   'editor.insertSourceTitle': '加入筆記',

@@ -156,11 +156,22 @@ export function getSearchNav(editor: Editor): SearchNavState {
   return { total: st.matches.length, current: st.active + 1 }
 }
 
-/** 把指定符合處定位出來（必要時移動選取，並捲動到可視範圍） */
-function revealRichMatch(view: EditorView, range: MatchRange, scroller: HTMLElement | null) {
+/**
+ * 把指定符合處定位出來（必要時移動選取，並捲動到可視範圍）。
+ * focusEditor 只在使用者明確按上一個／下一個時開啟：把焦點交給編輯器，
+ * 符合文字的選取才會同步到 DOM，Ctrl+C 複製得到。
+ * 關鍵字輸入中套用高亮（applySearchHighlight）不能搶焦點，否則沒辦法繼續打字搜尋。
+ */
+function revealRichMatch(
+  view: EditorView,
+  range: MatchRange,
+  scroller: HTMLElement | null,
+  focusEditor = false
+) {
   if (canMoveSelection(view)) {
     const tr = view.state.tr.setSelection(TextSelection.create(view.state.doc, range.from, range.to))
     view.dispatch(tr)
+    if (focusEditor && !isTouchPrimary()) view.focus()
   }
   scrollRangeIntoView(view, range.from, scroller)
 }
@@ -197,7 +208,7 @@ export function stepSearchMatch(
   const range = st.matches[next]
   const tr = view.state.tr.setMeta(searchHighlightKey, { active: next } satisfies SearchHighlightMeta)
   view.dispatch(tr)
-  revealRichMatch(view, range, scroller)
+  revealRichMatch(view, range, scroller, true)
   return { total, current: next + 1 }
 }
 

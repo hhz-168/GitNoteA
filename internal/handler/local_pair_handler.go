@@ -27,8 +27,8 @@ import (
 //  3. GET /local/pair/{code} → 本機 sidecar 代為輪詢 service，取回 Token 並加密存成本機連線。
 //
 // 為什麼輪詢要經本機 sidecar 而不是前端直接 fetch service：
-//   - release 版的 CSP connect-src 只放行本機與 self；由 Go 端輪詢不受 CSP 限制，也不必替每個
-//     service 網域放寬 CORS；
+//   - 前端直接 fetch service 會撞 CORS（每個 service 網域都要放寬）；由 Go 端輪詢
+//     不受 CSP/CORS 限制（CSP connect-src 放行 https 是為了複製外部圖片，不是給這裡用）；
 //   - service 的 client_secret 只存在 service 的伺服器，App 端完全不需要。
 
 // localPairTTL 為本機發起配對後等待 service 授權的時限（與 service 端配對槽 TTL 對齊）。

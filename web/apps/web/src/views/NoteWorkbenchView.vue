@@ -30,6 +30,7 @@ import {
 } from '@/composables/useAndroidBack'
 import { useShareWorkspaceStore, useWorkspaceStore } from '@/stores/workspace'
 import NoteDetailPane from '@/components/NoteDetailPane.vue'
+import { buildCopiedImageRepresentations, copyImageToClipboard } from '@webnote/editor'
 import OfficeEditorModal from '@/components/OfficeEditorModal.vue'
 import OfficeOpenModal from '@/components/OfficeOpenModal.vue'
 import ShareModal from '@/components/ShareModal.vue'
@@ -1476,6 +1477,23 @@ const previewUrls = computed(() => {
   }
 })
 
+/** 燈箱「複製圖片」：圖片本體進剪貼簿，文字格式只放相對路徑（不外洩 token） */
+async function copyPreviewImage(): Promise<boolean> {
+  const att = previewAttachment.value
+  const url = previewUrls.value.assetUrl
+  if (!att || !url) return false
+  try {
+    await copyImageToClipboard(url, buildCopiedImageRepresentations(att.relPath, att.name))
+    message.success(t('editor.imageCopied'))
+    return true
+  } catch (err) {
+    console.error('copyPreviewImage failed', err)
+    const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
+    message.error(`${t('editor.copyImageFailed')}（${detail}）`)
+    return false
+  }
+}
+
 const rebuildingIndex = ref(false)
 async function triggerRebuildIndex() {
   rebuildingIndex.value = true
@@ -2150,6 +2168,7 @@ onBeforeUnmount(() => {
     :download-url="previewUrls.downloadUrl"
     :raw-text-url="previewUrls.rawTextUrl"
     :allow-external="!session.isDesktop && !session.isMobile"
+    :on-copy-image="copyPreviewImage"
   />
 
   <!-- ONLYOFFICE 文件編輯視窗（docx / xlsx / pptx） -->

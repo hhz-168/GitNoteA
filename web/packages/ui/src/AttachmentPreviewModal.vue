@@ -30,6 +30,8 @@ const props = defineProps<{
    * 桌面／行動殼層因此關掉這個入口，改用「下載」或直接在筆記裡預覽。
    */
   allowExternal?: boolean
+  /** 複製圖片本體到剪貼簿（由宿主實作，含文字格式）；回傳是否成功。未提供則不顯示按鈕 */
+  onCopyImage?: () => Promise<boolean>
 }>()
 
 const canOpenExternal = computed(() => props.allowExternal ?? true)
@@ -41,6 +43,7 @@ const emit = defineEmits<{
 const codeContent = ref('')
 const loadingCode = ref(false)
 const copied = ref(false)
+const copiedImage = ref(false)
 
 /** 手機燈箱：全螢幕、深色底、單張圖為主角；桌機則維持可拖曳／可縮放的視窗 */
 const isMobile = useMediaQuery('(max-width: 640px)')
@@ -113,6 +116,7 @@ watch(
   () => props.show,
   (open) => {
     if (open) {
+      copiedImage.value = false
       if (!isMobile.value) placeLarge()
       resetImageState()
       prevBodyOverflow = document.body.style.overflow
@@ -166,6 +170,19 @@ watch(
 let prevBodyOverflow = ''
 
 function onKeydown(event: KeyboardEvent) {
+  // 燈箱裡 Ctrl+C／Cmd+C 直接複製圖片（有選取文字時維持原生複製）
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'c' &&
+    props.attachment?.kind === 'image' &&
+    props.onCopyImage &&
+    !window.getSelection()?.toString()
+  ) {
+    event.preventDefault()
+    void copyImage()
+    return
+  }
   if (event.key !== 'Escape') return
   // 放大中先縮回（系統返回也會 dispatch Escape），再關燈箱——跟相簿一致。
   if (scale.value > 1.01) {
@@ -279,6 +296,16 @@ function startMove(event: PointerEvent) {
   }
   window.addEventListener('pointermove', onMove)
   window.addEventListener('pointerup', onUp)
+}
+
+async function copyImage() {
+  if (!props.onCopyImage) return
+  if (await props.onCopyImage()) {
+    copiedImage.value = true
+    setTimeout(() => {
+      copiedImage.value = false
+    }, 1800)
+  }
 }
 
 async function copyCode() {
@@ -638,6 +665,16 @@ onBeforeUnmount(() => {
               <ZoomIn class="w-4 h-4" />
             </button>
             <button
+              v-if="attachment.kind === 'image' && onCopyImage"
+              type="button"
+              :aria-label="copiedImage ? t('editor.imageCopied') : t('editor.copyImage')"
+              @click="copyImage"
+            >
+              <Check v-if="copiedImage" class="w-3.5 h-3.5 text-emerald-500" />
+              <Copy v-else class="w-3.5 h-3.5" />
+              <span class="preview-label">{{ copiedImage ? t('editor.imageCopied') : t('editor.copyImage') }}</span>
+            </button>
+            <button
               v-if="attachment.kind === 'code'"
               type="button"
               :aria-label="copied ? t('attach.copiedCode') : t('attach.copyCode')"
@@ -694,6 +731,7 @@ onBeforeUnmount(() => {
             <img
               ref="imgEl"
               :src="assetUrl"
+              :crossorigin="assetUrl.includes('/assets?') ? 'anonymous' : undefined"
               :alt="attachment.name"
               draggable="false"
               :style="

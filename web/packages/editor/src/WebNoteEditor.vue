@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import type { Editor as CoreEditor } from '@tiptap/core'
+import { mergeAttributes, type Editor as CoreEditor } from '@tiptap/core'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import { locale, t } from '@webnote/i18n'
@@ -17,10 +17,22 @@ import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { Markdown } from 'tiptap-markdown'
 import { common, createLowlight } from 'lowlight'
 import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state'
+import { Fragment, Slice, type Node as PMNode } from '@tiptap/pm/model'
 import { redo as historyRedo, undo as historyUndo } from '@tiptap/pm/history'
 import EditorToolbar from './EditorToolbar.vue'
-import { rewriteRelativeAssetsToApi, restoreApiAssetsToRelative } from './markdownTransform'
-import { ChevronDown, ChevronUp, X } from 'lucide-vue-next'
+import {
+  rewriteRelativeAssetsToApi,
+  restoreApiAssetsToRelative,
+  cleanCopiedMarkdown
+} from './markdownTransform'
+import { ChevronDown, ChevronUp, Copy, X } from 'lucide-vue-next'
+import {
+  buildCopiedImageRepresentations,
+  copyImageToClipboard,
+  copyImagesToClipboard
+} from './copyImage'
+import { styledCopiedHtml } from './copiedHtml'
+import { cleanPastedHtml } from './pasteHtml'
 import {
   SearchHighlight,
   applySearchHighlight,
@@ -106,6 +118,11 @@ interface MarkdownSerializeState {
   closeBlock: (node: unknown) => void
 }
 
+/** tiptap-markdown 掛在 editor.storage.markdown 上的序列化器（只宣告用到的部分） */
+interface MarkdownStorage {
+  serializer?: { serialize: (content: Fragment) => string }
+}
+
 interface MarkdownSerializeNode {
   attrs: { src: string; alt?: string | null; title?: string | null }
 }
@@ -119,6 +136,15 @@ const ImageNode = Image.extend({
   // 區塊圖片不要被點選成 NodeSelection：一旦圖片整顆被選中，接著打字或按 Enter
   // 就會把整張圖 replace 掉。圖片只作為預覽入口，游標改放在前後段落。
   selectable: false,
+  renderHTML({ HTMLAttributes }) {
+    const attrs = { ...HTMLAttributes }
+    // 自家附件 API 有 CORS（反射 Origin）：加 crossorigin 讓複製圖片的
+    // canvas 備援不被污染。外部熱連結不加，免得沒 CORS 的圖站直接載入失敗。
+    if (typeof attrs.src === 'string' && attrs.src.includes('/assets?')) {
+      attrs.crossorigin = 'anonymous'
+    }
+    return ['img', mergeAttributes(this.options.HTMLAttributes, attrs)]
+  },
   addStorage() {
     return {
       markdown: {
@@ -174,10 +200,166 @@ const uploading = ref(false)
 const rawSource = ref(props.modelValue)
 let isSyncingFromProp = false
 
+// ── 複製圖片 ─────────────────────────────────────────────────
+// 右鍵圖片選單，或選取範圍只有一張圖時 Ctrl+C：剪貼簿放圖片本體（PNG），
+// 貼到聊天／Word 是圖，貼回 GitNote 會匯入目前筆記的 attachments。
+interface ImageMenuState {
+  x: number
+  y: number
+  src: string
+  alt: string
+}
+const imageMenu = ref<ImageMenuState | null>(null)
+const copyToast = ref<{ text: string; ok: boolean } | null>(null)
+let copyToastTimer = 0
+
+function showCopyToast(text: string, ok = true) {
+  copyToast.value = { text, ok }
+  window.clearTimeout(copyToastTimer)
+  copyToastTimer = window.setTimeout(() => {
+    copyToast.value = null
+  }, 2200)
+}
+
+async function copyImage(
+  src: string,
+  alt: string,
+  representations?: { markdown: string; html: string }
+): Promise<boolean> {
+  const rel = extractRelFromAttr(src)
+  // 文字格式只放相對路徑／外部網址，帶 token 的附件 API 網址絕不進剪貼簿
+  const safeSrc = rel ?? (src.includes('/assets?') ? null : src)
+  try {
+    await copyImageToClipboard(
+      src,
+      representations ?? (safeSrc ? buildCopiedImageRepresentations(safeSrc, alt) : undefined)
+    )
+    showCopyToast(t('editor.imageCopied'))
+    return true
+  } catch (err) {
+    console.error('copyImage failed', err)
+    const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
+    showCopyToast(`${t('editor.copyImageFailed')}（${detail}）`, false)
+    return false
+  }
+}
+
+function closeImageMenu() {
+  imageMenu.value = null
+}
+
+function openImageMenuAt(clientX: number, clientY: number, img: HTMLImageElement) {
+  imageMenu.value = {
+    x: Math.max(8, Math.min(clientX, window.innerWidth - 196)),
+    y: Math.max(8, Math.min(clientY, window.innerHeight - 64)),
+    src: img.getAttribute('src') ?? '',
+    alt: img.getAttribute('alt') ?? ''
+  }
+}
+
+// iOS WKWebView 不把長按合成 contextmenu：自製長按計時開啟同一個選單。
+// 移動或放開就取消；觸發後選單開啟中，放開手指的 trailing click 由
+// onEditorNativeClick 吞掉，不會誤開燈箱（Android 長按同理）。
+let longPressTimer = 0
+function cancelLongPress() {
+  window.clearTimeout(longPressTimer)
+  longPressTimer = 0
+}
+function startLongPress(event: TouchEvent) {
+  const target = event.target as HTMLElement | null
+  if (target?.tagName !== 'IMG' || event.touches.length !== 1) return
+  const touch = event.touches[0]
+  const img = target as HTMLImageElement
+  cancelLongPress()
+  longPressTimer = window.setTimeout(() => {
+    longPressTimer = 0
+    openImageMenuAt(touch.clientX, touch.clientY, img)
+  }, 500)
+}
+
+async function onImageMenuCopy() {
+  const menu = imageMenu.value
+  closeImageMenu()
+  if (menu) await copyImage(menu.src, menu.alt)
+}
+
+/** 選取範圍內的圖片清單 */
+function imagesInSlice(slice: Slice): Array<{ src: string; alt: string }> {
+  const images: Array<{ src: string; alt: string }> = []
+  slice.content.descendants((node) => {
+    if (node.type.name === 'image') {
+      images.push({ src: String(node.attrs.src ?? ''), alt: String(node.attrs.alt ?? '') })
+    }
+    return true
+  })
+  return images
+}
+
+/**
+ * 選取內有圖片時，把圖片複製到剪貼簿（文字格式是整段選取的
+ * Markdown/HTML，附件網址已還原相對路徑；多圖時 HTML 內嵌全部圖片）。
+ * 回傳複製結果 Promise；選取內沒圖回傳 false 走一般複製。
+ */
+function tryCopyImages(
+  view: { serializeForClipboard: (slice: Slice) => { dom: HTMLElement; text: string } },
+  slice: Slice
+): Promise<boolean> | false {
+  const images = imagesInSlice(slice).filter((img) => img.src)
+  if (images.length === 0) return false
+  const { dom, text } = view.serializeForClipboard(slice)
+  const representations = { markdown: text, html: styledCopiedHtml(dom) }
+  return (async () => {
+    try {
+      await copyImagesToClipboard(
+        images.map((img) => img.src),
+        representations
+      )
+      showCopyToast(t('editor.imageCopied'))
+      return true
+    } catch (err) {
+      console.error('copyImages failed', err)
+      const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
+      showCopyToast(`${t('editor.copyImageFailed')}（${detail}）`, false)
+      return false
+    }
+  })()
+}
+
 function getMarkdownFromEditor(ed: CoreEditor): string {
   const storage = ed.storage as Record<string, { getMarkdown?: () => string }>
   const rawMd = storage.markdown?.getMarkdown?.() ?? ''
   return restoreApiAssetsToRelative(rawMd)
+}
+
+/**
+ * 改寫 slice 內圖片 src 與連結 href 的網址（複製／貼上共用）。
+ * 編輯器內的附件網址是後端 API URL，query 帶著 auth token 與 private token；
+ * 複製出去必須還原成相對路徑 attachments/…，否則貼到任何地方都外洩 token。
+ * 貼回編輯器時再把相對路徑解析回 API URL 才能顯示（存檔仍還原成相對路徑）。
+ */
+function mapSliceAssetUrls(slice: Slice, mapUrl: (url: string) => string): Slice {
+  const mapFragment = (fragment: Fragment): Fragment => {
+    const nodes: PMNode[] = []
+    fragment.forEach((node) => {
+      const marks = node.marks.map((mark) => {
+        if (mark.type.name !== 'link' || typeof mark.attrs.href !== 'string') return mark
+        const href = mapUrl(mark.attrs.href)
+        return href === mark.attrs.href ? mark : mark.type.create({ ...mark.attrs, href })
+      })
+      let next = node
+      if (node.type.name === 'image' && typeof node.attrs.src === 'string') {
+        const src = mapUrl(node.attrs.src)
+        if (src !== node.attrs.src) {
+          next = node.type.create({ ...node.attrs, src }, node.content, marks)
+        }
+      }
+      if (next === node && node.content.size > 0) next = node.copy(mapFragment(node.content))
+      if (marks.some((mark, i) => mark !== node.marks[i])) next = next.mark(marks)
+      nodes.push(next)
+    })
+    return Fragment.fromArray(nodes)
+  }
+  return new Slice(mapFragment(slice.content), slice.openStart, slice.openEnd)
 }
 
 const editor = useEditor({
@@ -226,7 +408,93 @@ const editor = useEditor({
     attributes: {
       class: 'webnote-prose outline-none min-h-[60vh] px-6 py-5 max-w-4xl mx-auto'
     },
+    // 複製文字走 Markdown 序列化（transformCopiedText），但裸網址會被寫成 <網址>；
+    // 畫面上看到的是裸網址，剪貼簿就給裸網址，貼到瀏覽器／聊天／終端機才不會多出 <>。
+    // editorProps 的 prop 優先於 tiptap-markdown 的 plugin（ProseMirror someProp 先查 view props）。
+    clipboardTextSerializer(slice) {
+      const storage = editor.value?.storage as Record<string, MarkdownStorage> | undefined
+      const serializer = storage?.markdown?.serializer
+      if (!serializer) return slice.content.textBetween(0, slice.content.size, '\n\n')
+      return cleanCopiedMarkdown(restoreApiAssetsToRelative(serializer.serialize(slice.content)))
+    },
+    // 複製／拖曳出去前，附件 API 網址（含 token）還原成相對路徑，文字與 HTML 兩種格式都不外洩
+    transformCopied(slice) {
+      return mapSliceAssetUrls(slice, (url) => extractRelFromAttr(url) ?? url)
+    },
+    // 貼回編輯器時，相對附件路徑解析回 API URL 才能顯示；存檔時仍還原成相對路徑
+    transformPasted(slice) {
+      const resolve = props.resolveAssetUrl
+      if (!resolve) return slice
+      return mapSliceAssetUrls(slice, (url) => {
+        const rel = extractRelFromAttr(url)
+        return rel ? resolve(rel) : url
+      })
+    },
     handleDOMEvents: {
+      // 右鍵圖片：自訂選單「複製圖片」（瀏覽器原生選單在 Tauri 殼層不一定有）
+      contextmenu(_view, event) {
+        const target = event.target as HTMLElement | null
+        if (target?.tagName !== 'IMG') return false
+        event.preventDefault()
+        cancelLongPress()
+        openImageMenuAt(event.clientX, event.clientY, target as HTMLImageElement)
+        return true
+      },
+      touchstart(_view, event) {
+        startLongPress(event)
+        return false
+      },
+      touchmove() {
+        cancelLongPress()
+        return false
+      },
+      touchend() {
+        cancelLongPress()
+        return false
+      },
+      touchcancel() {
+        cancelLongPress()
+        return false
+      },
+      // 選取範圍內有圖片時，Ctrl+C 複製圖片本體（可帶前後文字，多圖 HTML 內嵌全部）
+      copy(view, event) {
+        if (tryCopyImages(view, view.state.selection.content())) {
+          event.preventDefault()
+          return true
+        }
+        // 同步 setData 寫入（HTML 加 inline style 貼 Gmail/Word 不散版），
+        // 不走非同步 ClipboardItem，避免寫入失敗時複製整個遺失。
+        const slice = view.state.selection.content()
+        if (slice.size === 0 || !event.clipboardData) return false
+        const { dom, text } = view.serializeForClipboard(slice)
+        event.clipboardData.setData('text/plain', text)
+        event.clipboardData.setData('text/html', styledCopiedHtml(dom))
+        event.preventDefault()
+        return true
+      },
+      cut(view, event) {
+        if (!view.editable) return false
+        const copying = tryCopyImages(view, view.state.selection.content())
+        if (!copying) {
+          const slice = view.state.selection.content()
+          if (slice.size === 0 || !event.clipboardData) return false
+          const { dom, text } = view.serializeForClipboard(slice)
+          event.clipboardData.setData('text/plain', text)
+          event.clipboardData.setData('text/html', styledCopiedHtml(dom))
+          event.preventDefault()
+          view.dispatch(view.state.tr.deleteSelection())
+          return true
+        }
+        event.preventDefault()
+        // 複製是非同步的：成功才刪除，失敗時內容原地保留（不會剪了卻貼不回來）
+        const { from, to } = view.state.selection
+        void copying.then((ok) => {
+          if (!ok || !view.editable) return
+          const sel = view.state.selection
+          if (sel.from === from && sel.to === to) view.dispatch(view.state.tr.deleteSelection())
+        })
+        return true
+      },
       // 點圖片／附件連結不要讓編輯器搶焦點（否則 iOS／Android 會先彈出鍵盤再開燈箱）
       mousedown(_view, event) {
         const target = event.target as HTMLElement | null
@@ -313,10 +581,27 @@ const editor = useEditor({
       return false
     },
     handlePaste(_view, event) {
-      const files = event.clipboardData?.files
-      if (files && files.length > 0 && props.onUploadAsset) {
+      // iOS 相簿複製等情境圖片只在 items 裡、files 為空，兩邊都收並去重
+      const fileList = collectClipboardFiles(event.clipboardData)
+      const files = fileList.length > 0 ? fileList : null
+      if (files && props.onUploadAsset) {
         event.preventDefault()
-        void uploadAndInsertFiles(files)
+        // 剪貼簿同時有文字與圖片（例如從另一篇筆記複製文字+圖）時兩個都要貼進來，
+        // 不能只上傳圖片把文字丟掉。
+        const text = event.clipboardData?.getData('text/plain') ?? ''
+        const html = event.clipboardData?.getData('text/html') ?? ''
+        void pasteFilesWithText(files, text, html)
+        return true
+      }
+      // 從網頁貼上 HTML：先正規化成語意結構再插入，避免巢狀 div/版面表格散成一團
+      const html = event.clipboardData?.getData('text/html') ?? ''
+      const ed = editor.value
+      if (html && /<[a-z][\s\S]*>/i.test(html) && mode.value === 'wysiwyg' && ed && !props.readonly) {
+        event.preventDefault()
+        ed.view.pasteHTML(cleanPastedHtml(html))
+        window.setTimeout(() => {
+          void localizeRemoteImages()
+        }, 30)
         return true
       }
       window.setTimeout(() => {
@@ -464,12 +749,176 @@ async function localizeRemoteImages() {
   }
 }
 
+/** 剪貼簿檔案清單：files 為主，items.getAsFile() 補齊（iOS 相簿複製等情境） */
+function collectClipboardFiles(data: DataTransfer | null): File[] {
+  if (!data) return []
+  const files = Array.from(data.files)
+  const seen = new Set(files.map((f) => `${f.name}:${f.size}:${f.type}`))
+  for (const item of Array.from(data.items)) {
+    if (item.kind !== 'file') continue
+    const file = item.getAsFile()
+    if (!file) continue
+    const key = `${file.name}:${file.size}:${file.type}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    files.push(file)
+  }
+  return files
+}
+
+/**
+ * 貼上「文字＋檔案」混合剪貼簿：檔案先上傳成目前筆記的附件，
+ * 再把文字內容連同圖片一起插入，順序與格式盡量保留。
+ * 只有圖片、沒有實質文字時走原本的 uploadAndInsertFiles。
+ */
+async function pasteFilesWithText(files: File[], text: string, html: string) {
+  if (!props.onUploadAsset) return
+  const textWithoutImages = text.replace(/!\[[^\]]*\]\([^)]*\)/g, '').trim()
+  const htmlText = html
+    ? (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').trim()
+    : ''
+  if (!textWithoutImages && !htmlText) {
+    await uploadAndInsertFiles(files)
+    return
+  }
+  // 綁定貼上當下的筆記：上傳期間切換筆記就中止，內容不能寫進錯誤的筆記
+  const startNoteKey = props.noteKey
+  const noteChanged = () => props.noteKey !== startNoteKey
+  uploading.value = true
+  let inserted = false
+  try {
+    const uploadedImages: Array<{ name: string; relPath: string; resolvedUrl: string }> = []
+    const uploadedOthers: Array<{ name: string; relPath: string; resolvedUrl: string }> = []
+    for (const file of Array.from(files)) {
+      if (noteChanged()) throw new Error('note-changed')
+      const uploaded = await props.onUploadAsset(file)
+      const entry = {
+        name: uploaded.name,
+        relPath: uploaded.relPath,
+        resolvedUrl: props.resolveAssetUrl ? props.resolveAssetUrl(uploaded.relPath) : uploaded.relPath
+      }
+      if (uploaded.kind === 'image') uploadedImages.push(entry)
+      else uploadedOthers.push(entry)
+    }
+    if (noteChanged()) throw new Error('note-changed')
+    const ed = editor.value
+    if (mode.value === 'wysiwyg' && ed) {
+      // HTML 同時有文字與圖片才走 HTML 分支；文字只在 text/plain 時走 Markdown 分支，
+      // 避免任一邊的文字被丟掉。
+      if (html && htmlText && /<img[\s>]/i.test(html)) {
+        // 用 HTML 插入保留順序與格式；img src 換成剛上傳附件的網址（存檔會還原相對路徑）
+        const doc = new DOMParser().parseFromString(html, 'text/html')
+        const imgs = Array.from(doc.querySelectorAll('img'))
+        for (let i = 0; i < imgs.length; i += 1) {
+          const img = imgs[i]
+          const up = uploadedImages[i]
+          if (up) {
+            img.setAttribute('src', up.resolvedUrl)
+            img.removeAttribute('crossorigin')
+            continue
+          }
+          const src = img.getAttribute('src') ?? ''
+          if (/^data:image\//i.test(src)) {
+            // 多圖複製時第 2 張起只在 HTML 裡以 data URI 存在；
+            // 編輯器 allowBase64=false，pasteHTML 會把 data URI 圖片丟掉，
+            // 所以插入前先上傳成附件再換網址。
+            if (noteChanged()) throw new Error('note-changed')
+            try {
+              const uploaded = await props.onUploadAsset(dataUrlToFile(src))
+              img.setAttribute(
+                'src',
+                props.resolveAssetUrl ? props.resolveAssetUrl(uploaded.relPath) : uploaded.relPath
+              )
+              img.removeAttribute('crossorigin')
+            } catch (err) {
+              if (err instanceof Error && err.message === 'note-changed') throw err
+              console.error('paste data-uri image upload failed', err)
+              img.remove()
+            }
+            continue
+          }
+          // 沒有對應上傳檔的圖：相對路徑在這篇筆記不存在，直接移除避免破圖存進筆記；
+          // 遠端圖保留，插入後由 localizeRemoteImages 本地化成附件。
+          if (!/^https?:/i.test(src)) img.remove()
+        }
+        for (const up of uploadedImages.slice(imgs.length)) {
+          const img = doc.createElement('img')
+          img.setAttribute('src', up.resolvedUrl)
+          img.setAttribute('alt', up.name)
+          doc.body.appendChild(img)
+        }
+        for (const up of uploadedOthers) {
+          const a = doc.createElement('a')
+          a.setAttribute('href', up.resolvedUrl)
+          a.textContent = up.name
+          const para = doc.createElement('p')
+          para.appendChild(a)
+          doc.body.appendChild(para)
+        }
+        ed.view.pasteHTML(cleanPastedHtml(doc.body.innerHTML))
+        ed.commands.focus()
+        inserted = true
+        window.setTimeout(() => void localizeRemoteImages(), 30)
+        return
+      }
+      // 用 Markdown 文字插入，圖片語法換成上傳後的附件；
+      // 文字只在 HTML 時用 HTML 的純文字內容，兩邊都不丟。
+      const effectiveText = textWithoutImages ? text : htmlText
+      let idx = 0
+      let md = effectiveText.replace(/!\[[^\]]*\]\([^)]*\)/g, (match) => {
+        const up = uploadedImages[idx++]
+        return up ? `![${up.name}](${up.resolvedUrl})` : match
+      })
+      for (const up of uploadedImages.slice(idx)) md += `\n\n![${up.name}](${up.resolvedUrl})`
+      for (const up of uploadedOthers) md += `\n\n[${up.name}](${up.resolvedUrl})`
+      ed.chain().focus().insertContent(md).run()
+      inserted = true
+      return
+    }
+    // 原始碼模式：文字照貼，圖片補相對路徑 Markdown
+    let idx = 0
+    let md = text.replace(/!\[[^\]]*\]\([^)]*\)/g, (match) => {
+      const up = uploadedImages[idx++]
+      return up ? `![${up.name}](${up.relPath})` : match
+    })
+    for (const up of uploadedImages.slice(idx)) md += `\n\n![${up.name}](${up.relPath})`
+    for (const up of uploadedOthers) md += `\n\n[${up.name}](${up.relPath})`
+    rawSource.value += md
+    emit('update:modelValue', rawSource.value)
+    inserted = true
+  } catch (err) {
+    console.error('pasteFilesWithText failed', err)
+    if (err instanceof Error && err.message === 'note-changed') {
+      showCopyToast(t('editor.pasteAbortedNoteChanged'), false)
+    } else {
+      showCopyToast(t('editor.pasteFailed'), false)
+      // 上傳失敗至少把文字貼進去，不要整包靜默遺失
+      const fallbackText = textWithoutImages ? text : htmlText
+      if (!inserted && fallbackText && !noteChanged() && mode.value === 'wysiwyg' && editor.value) {
+        editor.value.chain().focus().insertContent(fallbackText).run()
+      }
+    }
+  } finally {
+    uploading.value = false
+  }
+}
+
 async function uploadAndInsertFiles(files: FileList | File[]) {
   if (!props.onUploadAsset) return
+  const startNoteKey = props.noteKey
   uploading.value = true
   try {
     for (const file of Array.from(files)) {
+      // 上傳期間切換筆記：剩下的不要上傳/插入到錯誤的筆記
+      if (props.noteKey !== startNoteKey) {
+        showCopyToast(t('editor.pasteAbortedNoteChanged'), false)
+        return
+      }
       const uploaded = await props.onUploadAsset(file)
+      if (props.noteKey !== startNoteKey) {
+        showCopyToast(t('editor.pasteAbortedNoteChanged'), false)
+        return
+      }
       const resolvedUrl = props.resolveAssetUrl
         ? props.resolveAssetUrl(uploaded.relPath)
         : uploaded.relPath
@@ -624,6 +1073,7 @@ function flushScrollPosition(keyPath?: string, etag?: string) {
 
 /** scroll 事件：節流寫入 */
 function scheduleScrollSave() {
+  closeImageMenu()
   if (suppressScrollSave) return
   if (scrollSaveTimer !== null) return
   scrollSaveTimer = window.setTimeout(() => {
@@ -781,7 +1231,37 @@ function stepSearch(delta: 1 | -1) {
  * F3／Ctrl+G（macOS 為 ⌘G）下一個，Shift+F3／Shift+Ctrl+G 上一個，Esc 關閉導覽列。
  * 導覽列沒有符合時不攔截按鍵，讓瀏覽器原生行為照常運作。
  */
+/**
+ * 搜尋高亮時焦點通常還在搜尋框／搜尋面板，符合文字的選取只存在 ProseMirror 裡、
+ * 沒有同步到 DOM，Ctrl+C 會複製到搜尋框（或什麼都沒有）。
+ * 這裡在文件層攔截 copy：焦點不在編輯區、也沒有其他文字選取時，
+ * 改複製編輯器目前選取的符合文字。搜尋框裡有選取文字時不攔截，維持原生複製。
+ */
+function onDocumentCopy(event: ClipboardEvent) {
+  const ed = editor.value
+  if (!ed || mode.value !== 'wysiwyg' || !hasSearchTerms()) return
+  const { selection } = ed.state
+  if (selection.empty) return
+  const target = event.target as HTMLElement | null
+  if (target && editorBodyRef.value?.contains(target)) return
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+    if (target.selectionStart !== target.selectionEnd) return
+  }
+  const domSelection = window.getSelection()
+  if (domSelection && !domSelection.isCollapsed && domSelection.toString()) return
+  const slice = selection.content()
+  event.preventDefault()
+  if (tryCopyImages(ed.view, slice)) return
+  const { dom, text } = ed.view.serializeForClipboard(slice)
+  event.clipboardData?.setData('text/plain', text)
+  event.clipboardData?.setData('text/html', styledCopiedHtml(dom))
+}
+
 function onEditorShellKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && imageMenu.value) {
+    closeImageMenu()
+    return
+  }
   if (!showSearchNav.value) return
   if (e.key === 'Escape') {
     searchNavDismissed.value = true
@@ -846,6 +1326,8 @@ function onTableScroll(event: Event) {
  * 共用 `emitOpenAttachment` 去重，桌機也不會變成開兩次。
  */
 function onEditorNativeClick(event: MouseEvent) {
+  // 複製圖片選單開啟中：吞掉長按放開的 trailing click，不要開燈箱蓋住選單
+  if (imageMenu.value) return
   const target = event.target as HTMLElement | null
   if (!target) return
   if (target.tagName === 'IMG') {
@@ -906,14 +1388,18 @@ onMounted(() => {
   editorBodyRef.value?.addEventListener('scroll', onTableScroll, true)
   // 觸控的圖片／附件點擊（capture：不讓 ProseMirror 或原生連結導航先吃掉）
   editorBodyRef.value?.addEventListener('click', onEditorNativeClick, true)
+  document.addEventListener('copy', onDocumentCopy)
   void nextTick(() => syncTableHints())
   window.addEventListener('resize', scheduleTableHints)
 })
 
 onBeforeUnmount(() => {
+  window.clearTimeout(copyToastTimer)
+  cancelLongPress()
   editorBodyRef.value?.removeEventListener('load', onContentImageLoad, true)
   editorBodyRef.value?.removeEventListener('scroll', onTableScroll, true)
   editorBodyRef.value?.removeEventListener('click', onEditorNativeClick, true)
+  document.removeEventListener('copy', onDocumentCopy)
   window.removeEventListener('resize', scheduleTableHints)
   if (tableHintRaf) cancelAnimationFrame(tableHintRaf)
   // 離開前把目前位置寫回（元件被銷毀時 scroll 事件不會再有機會觸發）
@@ -1017,11 +1503,47 @@ defineExpose({ getHtml })
         />
       </div>
     </div>
+
+    <!-- 右鍵圖片選單 -->
+    <div
+      v-if="imageMenu"
+      class="fixed inset-0 z-[60]"
+      @click="closeImageMenu"
+      @contextmenu.prevent="closeImageMenu"
+      @wheel.passive="closeImageMenu"
+    ></div>
+    <div
+      v-if="imageMenu"
+      role="menu"
+      class="fixed z-[61] min-w-[180px] rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+      :style="{ left: `${imageMenu.x}px`, top: `${imageMenu.y}px` }"
+    >
+      <button
+        type="button"
+        role="menuitem"
+        class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-zinc-800 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+        @click="onImageMenuCopy"
+      >
+        <Copy class="h-4 w-4" aria-hidden="true" />
+        {{ t('editor.copyImage') }}
+      </button>
+    </div>
+
+    <!-- 複製圖片結果提示 -->
+    <div
+      v-if="copyToast"
+      role="status"
+      class="absolute bottom-6 left-1/2 z-[61] -translate-x-1/2 rounded-full px-4 py-2 text-sm text-white shadow-lg"
+      :class="copyToast.ok ? 'bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900' : 'bg-red-600'"
+    >
+      {{ copyToast.text }}
+    </div>
   </div>
 </template>
 
 <style>
 .editor-shell {
+  position: relative;
   height: 100%;
   min-height: 0;
   display: flex;
