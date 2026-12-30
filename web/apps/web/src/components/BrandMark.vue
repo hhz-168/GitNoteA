@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * GitNoteA 品牌圖示：綠底豬＋信封（十二生肖家族）。
+ * GitNoteA 品牌圖示：綠底豬＋筆記紙（十二生肖家族）。
  *
  * 與 App 圖示／Play 商店圖示是同一份設計（來源 `store/icon-pig.svg`），
  * 所以登入頁、選庫頁、工作台標題列看到的就是手機桌面那顆圖示。
@@ -29,8 +29,10 @@
       <ellipse cx="256" cy="348" rx="82" ry="61" fill="#ffcedc" />
       <ellipse cx="230" cy="349" rx="13" ry="19" fill="#dc5a82" />
       <ellipse cx="282" cy="349" rx="13" ry="19" fill="#dc5a82" />
-      <rect x="154" y="404" width="205" height="113" rx="16" fill="#f97316" />
-      <polyline points="163,414 256,512 349,414" fill="none" stroke="#fffdf8" stroke-width="11" />
+      <rect x="174" y="399" width="164" height="108" rx="15" fill="#ffffff" stroke="#b4c8be" stroke-width="6" />
+      <line x1="205" y1="433" x2="307" y2="433" stroke="#10966e" stroke-width="10" />
+      <line x1="205" y1="453" x2="307" y2="453" stroke="#10966e" stroke-width="10" />
+      <line x1="205" y1="474" x2="271" y2="474" stroke="#10966e" stroke-width="10" />
     </svg>
   </span>
 </template>

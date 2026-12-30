@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" shape-rendering="geometricPrecision">
   <!--
-    GitNoteA 圖示（綠底豬＋信封，十二生肖家族）。
-    綠底沿用舊版品牌綠漸層；白豬臉、粉鼻、橘信封。
+    GitNoteA 圖示（綠底豬＋筆記紙，十二生肖家族）。
+    綠底沿用舊版品牌綠漸層；白豬臉、粉鼻、白色筆記紙綠線條。
     改圖時同步：scripts/gen-store-assets.mjs 產生的 PNG／ICO／ICNS／Android mipmap、
     web/apps/web/public/icon.svg（favicon）與 BrandMark.vue。
   -->
@@ -26,7 +26,9 @@
     <ellipse cx="256" cy="348" rx="82" ry="61" fill="#ffcedc"/>
     <ellipse cx="230" cy="349" rx="13" ry="19" fill="#dc5a82"/>
     <ellipse cx="282" cy="349" rx="13" ry="19" fill="#dc5a82"/>
-    <rect x="154" y="404" width="205" height="113" rx="16" fill="#f97316"/>
-    <polyline points="163,414 256,512 349,414" fill="none" stroke="#fffdf8" stroke-width="11"/>
+    <rect x="174" y="399" width="164" height="108" rx="15" fill="#ffffff" stroke="#b4c8be" stroke-width="6"/>
+    <line x1="205" y1="433" x2="307" y2="433" stroke="#10966e" stroke-width="10"/>
+    <line x1="205" y1="453" x2="307" y2="453" stroke="#10966e" stroke-width="10"/>
+    <line x1="205" y1="474" x2="271" y2="474" stroke="#10966e" stroke-width="10"/>
   </g>
 </svg>
