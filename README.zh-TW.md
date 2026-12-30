@@ -2,6 +2,8 @@
 
 [English](README.md) | **繁體中文**
 
+<p align="center"><img src="website/icon.png" alt="GitNoteA logo" width="180"></p>
+
 <p>
   <a href="https://play.google.com/store/apps/details?id=com.houzin.webnote"><img alt="在 Google Play 下載" height="48" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"></a>
   <a href="https://apps.apple.com/app/id6847225872"><img alt="在 App Store 下載" height="48" src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"></a>
