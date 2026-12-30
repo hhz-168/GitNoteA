@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * GitNoteA 品牌圖示：綠色小豬。
+ * GitNoteA 品牌圖示：綠底豬＋信封（十二生肖家族）。
  *
  * 與 App 圖示／Play 商店圖示是同一份設計（來源 `store/icon-pig.svg`），
  * 所以登入頁、選庫頁、工作台標題列看到的就是手機桌面那顆圖示。
@@ -13,44 +13,32 @@
  *
  * 改圖時三處要一起改：設計來源 SVG
  * （產生 PNG／ICO／ICNS／Android mipmap），以及這支元件。
- * 豬臉佔約 63% 寬度是刻意的：28px 這種小尺寸還看得出來是豬。
  */
 </script>
 
 <template>
   <span class="brand-mark block shrink-0 overflow-hidden">
     <svg viewBox="0 0 512 512" class="h-full w-full" aria-hidden="true" focusable="false">
-      <!-- 耳朵（畫在頭後面；底部收在頭形內側，才像長在頭上） -->
-      <path d="M168 214 C146 160 154 112 180 98 C214 114 232 152 240 190 Z" fill="#ecfdf5" />
-      <path d="M344 214 C366 160 358 112 332 98 C298 114 280 152 272 190 Z" fill="#ecfdf5" />
-      <path d="M180 204 C164 164 170 128 188 118 C212 132 224 162 230 190 Z" fill="#6ee7b7" />
-      <path d="M332 204 C348 164 342 128 324 118 C300 132 288 162 282 190 Z" fill="#6ee7b7" />
-
-      <!-- 頭 -->
-      <ellipse cx="256" cy="296" rx="160" ry="134" fill="#ecfdf5" />
-
-      <!-- 腮紅 -->
-      <ellipse cx="160" cy="344" rx="28" ry="18" fill="#6ee7b7" opacity="0.45" />
-      <ellipse cx="352" cy="344" rx="28" ry="18" fill="#6ee7b7" opacity="0.45" />
-
-      <!-- 眼睛 -->
-      <circle cx="196" cy="250" r="19" fill="#064e3b" />
-      <circle cx="316" cy="250" r="19" fill="#064e3b" />
-      <circle cx="190" cy="243" r="6" fill="#ffffff" opacity="0.92" />
-      <circle cx="310" cy="243" r="6" fill="#ffffff" opacity="0.92" />
-
-      <!-- 鼻子 -->
-      <ellipse cx="256" cy="330" rx="70" ry="50" fill="#34d399" />
-      <ellipse cx="232" cy="332" rx="10" ry="15" fill="#065f46" />
-      <ellipse cx="280" cy="332" rx="10" ry="15" fill="#065f46" />
+      <polygon points="113,174 133,61 225,123" fill="#fffdf8" />
+      <polygon points="399,174 379,61 287,123" fill="#fffdf8" />
+      <polygon points="141,148 154,92 205,128" fill="#ffb7c5" />
+      <polygon points="371,148 358,92 307,128" fill="#ffb7c5" />
+      <ellipse cx="256" cy="287" rx="184" ry="174" fill="#fffdf8" />
+      <ellipse cx="179" cy="225" rx="19" ry="24" fill="#232028" />
+      <ellipse cx="333" cy="225" rx="19" ry="24" fill="#232028" />
+      <ellipse cx="256" cy="348" rx="82" ry="61" fill="#ffcedc" />
+      <ellipse cx="230" cy="349" rx="13" ry="19" fill="#dc5a82" />
+      <ellipse cx="282" cy="349" rx="13" ry="19" fill="#dc5a82" />
+      <rect x="154" y="404" width="205" height="113" rx="16" fill="#f97316" />
+      <polyline points="163,414 256,512 349,414" fill="none" stroke="#fffdf8" stroke-width="11" />
     </svg>
   </span>
 </template>
 
 <style scoped>
-/* 22.5% 圓角＝App 圖示的 squircle（512 裡面 rx=115），換尺寸時比例不變 */
+/* 23% 圓角＝App 圖示的 squircle，換尺寸時比例不變 */
 .brand-mark {
-  background-image: linear-gradient(135deg, #34d399 0%, #10b981 55%, #047857 100%);
-  border-radius: 22.5%;
+  background-image: linear-gradient(135deg, #48cfa0 0%, #10966e 100%);
+  border-radius: 23%;
 }
 </style>
